@@ -1,0 +1,95 @@
+<!DOCTYPE html><html><head><style>html{background:#050404}</style><meta charset="utf-8"><title>VENDETTA — HUD</title><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>:root{--panel:#14110f;--bronze:#a8743a;--ember:#ff8a2a;--gold:#f5c84b;--text:#f3e9dc;--red:#d33a2c}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--text);font-family:Rajdhani,sans-serif;overflow:hidden}
+.cut{clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 14px,100% calc(100% - 14px),calc(100% - 14px) 100%,14px 100%,0 calc(100% - 14px),0 14px)}
+.btn{font-family:Rajdhani;font-weight:700;letter-spacing:.2em;font-size:20px;color:var(--text);background:#1d1813;border:2px solid var(--bronze);padding:14px 38px;cursor:pointer;transition:.2s}
+.btn:hover{border-color:var(--ember);color:var(--ember);box-shadow:0 0 22px rgba(255,138,42,.35)}</style>
+<style>body{background:#1a120c}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}.top,.pw,.combo,.call{z-index:2}
+.top{position:fixed;top:18px;left:24px;right:24px;display:flex;align-items:flex-start;gap:20px}
+.side{flex:1;display:flex;gap:12px;align-items:center}.side.r{flex-direction:row-reverse}
+.port{width:74px;height:74px;background:#14110f;border:2px solid var(--bronze);overflow:hidden;position:relative;flex:none}
+.port img{position:absolute;left:50%;top:-6%;height:300%;transform:translateX(-50%)}.r .port img{transform:translateX(-50%) scaleX(-1)}
+.col{flex:1}.r .col{text-align:right}
+.bar{height:28px;background:#1a0604;border:3px solid #c08a48;box-shadow:0 0 0 2px #000,0 4px 14px #000c;position:relative;transform:skewX(-18deg);overflow:hidden}.r .bar{transform:skewX(18deg)}
+.lag{position:absolute;inset:0;background:#fff3;transition:width .8s .25s}.hp{position:absolute;inset:0;background:linear-gradient(#ffd34a,#d97a12);transition:width .15s}
+.r .lag,.r .hp{left:auto;right:0}.hp.low{background:linear-gradient(#ff6a4a,var(--red))}
+.nm{font-family:Cinzel;font-weight:900;font-size:22px;letter-spacing:.12em;margin-top:6px}
+.pw{display:flex;gap:10px;position:fixed;bottom:22px;left:28px}.r .pw{left:auto;right:28px}
+.ic{width:56px;height:56px;font-size:19px!important;border:1.5px solid var(--bronze);background:#14110fcc;position:relative;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--ember);font-size:15px;overflow:hidden}
+.ic i{position:absolute;inset:0;background:conic-gradient(#000a var(--p),transparent 0)}.ic.ready{border-color:var(--ember);box-shadow:0 0 12px rgba(255,138,42,.5)}
+.timer{width:96px;text-align:center;flex:none}.timer .t{font-family:Cinzel;font-weight:900;font-size:46px;line-height:1}.timer .rd{letter-spacing:.2em;font-size:15px;opacity:.75}
+.wins{display:flex;gap:6px;margin-top:5px}.r .wins{justify-content:flex-end}.wins b{width:12px;height:12px;border:1.5px solid var(--gold);transform:rotate(45deg)}.wins b.on{background:var(--gold)}
+.ld{position:fixed;inset:0;z-index:50;background:#0b0908;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .5s}.ld .t{font-family:Cinzel;font-weight:900;font-size:34px;letter-spacing:.15em}.ld .b{width:min(420px,70vw);height:8px;border:1.5px solid var(--bronze)}.ld .b i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ember),var(--gold));transition:width .3s}.ld .s{letter-spacing:.2em;opacity:.7}.combo{position:fixed;top:150px;font-family:Cinzel;font-weight:900;color:#f5c84b;text-shadow:0 0 20px #ff8a2a;opacity:0;transition:opacity .25s,transform .15s}.combo.l{left:120px}.combo.r{right:120px;text-align:right}.combo b{font-size:clamp(28px,2.6vw,44px);display:block;line-height:1}.combo span{font-family:Rajdhani;letter-spacing:.3em;font-size:16px}.combo.show{opacity:1}.combo.pop{transform:scale(1.25)}
+.ic.flash{animation:rdy .6s 2}@keyframes rdy{50%{box-shadow:0 0 30px #ff8a2a;transform:scale(1.15)}}
+.bar.danger{animation:dg .8s infinite}@keyframes dg{50%{box-shadow:0 0 18px #d33a2c}}
+
+@keyframes pl{50%{opacity:.25}}
+.call{position:fixed;top:38%;width:100%;text-align:center;font-family:Cinzel;font-weight:900;font-size:clamp(50px,7vw,110px);letter-spacing:.1em;color:var(--text);text-shadow:0 0 30px var(--ember);opacity:0;transition:opacity .2s,transform .2s;transform:scale(1.3)}
+.call.show{opacity:1;transform:scale(1)}.call small{display:block;font-family:Rajdhani;font-size:.3em;color:var(--gold);letter-spacing:.25em}</style><style>/* layout fix: clear the vendetta.js cinema bars (4.5vh) and hide the brand mark on the HUD */
+.top{top:calc(4.5vh + 12px)}.combo{top:calc(4.5vh + 140px)}
+.pw{bottom:calc(4.5vh + 12px)}.vd-brand{display:none!important}</style><style>/* HUD v2 (audit F1–F5, F9): full-bleed, wider framed bars, side colours, damage trail, powers under bars, pips by timer */
+.vd-bars:before,.vd-bars:after{display:none!important}
+.top{top:14px;left:16px;right:16px;gap:0;align-items:flex-start}.combo{top:150px}
+.side.l{--acc:#ff6a3d}.side.r{--acc:#4aa8ff}
+.bar{height:34px;border-color:#c08a48;box-shadow:0 0 0 2px #000,inset 0 0 0 2px var(--acc),0 4px 14px #000c}
+.side.l .bar{border-left:8px solid var(--acc)}.side.r .bar{border-right:8px solid var(--acc)}
+.lag{background:linear-gradient(#ff5a4a,#a01a12);transition:width .45s .4s}
+.nm{font-size:20px;margin-top:4px;text-shadow:0 2px 6px #000}.side.l .nm{border-bottom:2px solid var(--acc);display:inline-block}.side.r .nm{border-bottom:2px solid var(--acc);display:inline-block}
+.port{width:84px;height:84px;border-color:var(--acc)}
+.col .pw{position:static;margin-top:6px;gap:8px}.r .col .pw{justify-content:flex-end}
+.ic{width:54px;height:46px;font:700 10px/1.05 Rajdhani,sans-serif!important;letter-spacing:.04em;text-align:center;color:var(--text);border-color:#5a4126;flex-direction:column;padding:3px}
+.ic .k{position:absolute;top:1px;left:3px;font-size:10px;color:var(--gold)}.ic .g{font-size:20px;line-height:1;color:var(--acc)}
+.ic.ready{border-color:var(--acc);box-shadow:0 0 12px var(--acc)}
+.timer{width:132px;margin:0 6px;padding:6px 0 8px;background:linear-gradient(#2a1d12,#14110f);border:2px solid #c08a48;box-shadow:0 0 0 2px #000,0 6px 16px #000c;clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%,0 12px)}
+.timer .t{font-size:44px;color:var(--gold)}.timer .rd{font-size:12px}
+.tw{display:flex;justify-content:space-between;padding:0 12px;margin-top:4px}.tw .wins{margin:0;gap:7px}.tw .wins b{width:13px;height:13px}
+#w1 b.on{background:#ff6a3d;border-color:#ff6a3d}#w2 b.on{background:#4aa8ff;border-color:#4aa8ff}
+</style></head><body><div id="desk" style="display:none;position:fixed;inset:0;z-index:999;background:#0b0908;color:#f3e9dc;font:600 18px Rajdhani,sans-serif;letter-spacing:.1em;align-items:center;justify-content:center;text-align:center;padding:30px">BEST PLAYED ON DESKTOP<br><span style="opacity:.6;font-size:14px">Open this link on a laptop or PC with a keyboard</span></div><script>if(innerWidth<760)document.getElementById("desk").style.display="flex"</script><style>@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}/* audit pass: readability */
+.side.l .hp{background:linear-gradient(#ffc061,#e0621a)}.side.r .hp{background:linear-gradient(#8fd0ff,#2f7fe0)}
+.side.l .hp.low,.side.r .hp.low{background:linear-gradient(#ff6a4a,var(--red))}
+.wins{gap:9px;margin-top:7px}.wins b{width:15px;height:15px;border-width:2px;transition:background .3s,box-shadow .3s}.wins b.on{background:var(--gold);box-shadow:0 0 12px var(--gold)}
+.ic{width:64px!important;height:54px!important;font-size:11px!important}.ic .k{top:2px;left:3px;font-size:13px!important;font-weight:900;color:#14110f;background:var(--gold);padding:0 4px;line-height:15px;border-radius:2px}.ic .g{font-size:22px}
+.ic.ready{animation:none}
+.timer.untimed .t{display:none}.timer.untimed .rd{font-family:Cinzel;font-weight:900;font-size:20px;opacity:1;letter-spacing:.14em;padding:14px 0 4px}
+.combo{top:20vh}.combo.l{left:22vw}.combo.r{right:22vw}.combo b{font-size:clamp(40px,4vw,64px)}
+.vd-prompt{position:fixed;left:50%;top:62%;transform:translate(-50%,10px) scale(.9);z-index:40;display:flex;align-items:center;gap:18px;padding:14px 26px;background:#0b0908e6;border:2px solid var(--ember);box-shadow:0 0 40px rgba(255,138,42,.45);font:900 26px Cinzel,serif;letter-spacing:.12em;color:#f3e9dc;opacity:0;pointer-events:none;transition:opacity .2s,transform .25s cubic-bezier(.2,.9,.2,1)}
+.vd-prompt.show{opacity:1;transform:translate(-50%,0) scale(1)}.vd-prompt kbd{font:900 30px Rajdhani,sans-serif;min-width:52px;height:52px;display:inline-flex;align-items:center;justify-content:center;background:var(--ember);color:#14110f;border-radius:6px;box-shadow:0 5px 0 #7a3d10;animation:kp .6s infinite alternate}
+.vd-prompt small{display:block;font:700 13px Rajdhani,sans-serif;letter-spacing:.25em;color:var(--gold);margin-top:4px}@keyframes kp{to{transform:translateY(3px);box-shadow:0 2px 0 #7a3d10}}
+</style>
+<canvas id="game"></canvas>
+<div class="top">
+ <div class="side l"><div class="port" style="background:#14110f url(Face_Viper.png) center/cover"></div><div class="col"><div class="bar"><div class="lag" id="l1"></div><div class="hp" id="h1"></div></div><div class="nm">VIPER</div>
+  <div class="wins" id="w1"><b></b><b></b></div><div class="pw"><div class="ic" id="q1">N<i></i></div><div class="ic" id="e1">Z<i></i></div></div></div></div>
+ <div class="timer"><div class="t" id="tm">60</div><div class="rd" id="rd">ROUND 1</div></div>
+ <div class="side r"><div class="port" style="background:#14110f url(Face_Havoc.png) center/cover;transform:scaleX(-1)"></div><div class="col"><div class="bar"><div class="lag" id="l2"></div><div class="hp" id="h2"></div></div><div class="nm">HAVOC</div>
+  <div class="wins" id="w2"><b></b><b></b></div><div class="pw"><div class="ic" id="q2"><i></i></div><div class="ic" id="e2"><i></i></div></div></div></div>
+</div>
+<div class="call" id="call"></div><div class="combo l" id="c1"><b>0</b><span>HITS</span></div><div class="combo r" id="c2"><b>0</b><span>HITS</span></div><div class="ld" id="ld"><div class="t">ENTERING THE ARENA</div><div class="b"><i id="ldb"></i></div><div class="s" id="lds">LOADING FIGHTERS 0%</div></div>
+<script>
+const $=i=>document.getElementById(i);
+window.HUD={
+ loading(p){p=Math.round(p*100);document.getElementById('ldb').style.width=p+'%';document.getElementById('lds').textContent='LOADING FIGHTERS '+p+'%';if(p>=100)setTimeout(()=>{const l=document.getElementById('ld');l.style.opacity=0;setTimeout(()=>l.remove(),500)},300)},
+ health(p,v){$('h'+p).parentNode.classList.toggle('danger',v<25&&v>0);$('h'+p).style.width=v+'%';$('l'+p).style.width=v+'%';$('h'+p).classList.toggle('low',v<30)},
+ cooldown(id,frac){const e=$(id);if(frac<=0&&!e.classList.contains('ready')){e.classList.remove('flash');void e.offsetWidth;e.classList.add('flash')}e.querySelector('i').style.setProperty('--p',(frac*100)+'%');e.classList.toggle('ready',frac<=0)},
+ combo(p,n){const c=$('c'+p);clearTimeout(c._t);if(n<2){c.classList.remove('show');return}c.querySelector('b').textContent=n;c.classList.add('show','pop');setTimeout(()=>c.classList.remove('pop'),120);c._t=setTimeout(()=>c.classList.remove('show'),1500)},
+ timer(s){$('tm').textContent=s;$('tm').parentNode.classList.toggle('untimed',s==='∞')},round(n){$('rd').textContent='ROUND '+n},
+ wins(p,n){[...$('w'+p).children].forEach((b,i)=>b.classList.toggle('on',i<n))},
+ call(text,sub){const c=$('call');c.innerHTML=text+(sub?'<small>'+sub+'</small>':'');c.classList.add('show');setTimeout(()=>c.classList.remove('show'),1400)}};
+
+function headCrop(el,src,flip){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);
+ const d=g.getImageData(0,0,im.width,im.height).data;let top=-1,xs=[];
+ for(let y=0;y<im.height&&top<0;y++)for(let x=0;x<im.width;x++)if(d[(y*im.width+x)*4+3]>200){top=y;break}
+ const hy=top+im.height*.06;for(let x=0;x<im.width;x++)if(d[((hy|0)*im.width+x)*4+3]>200)xs.push(x);
+ const hx=xs.length?xs[xs.length>>1]:im.width/2,sz=im.height*.2,s=el.clientWidth/sz;
+ el.style.background=`#14110f url(${src}) no-repeat`;el.style.backgroundSize=`${im.width*s}px ${im.height*s}px`;
+ el.style.backgroundPosition=`${-(hx-sz/2)*s}px ${-(top-sz*.12)*s}px`;if(flip)el.style.transform='scaleX(-1)'};im.src=src}
+
+// HUD v2: round pips beside the timer, power icons with names
+(()=>{const tw=document.createElement('div');tw.className='tw';tw.append($('w1'),$('w2'));document.querySelector('.timer').append(tw)})();
+HUD.powers=(p,list)=>list.forEach(([k,name,glyph])=>{const e=$(k+p);e.title=name;e.innerHTML=(p===1?'<span class="k">'+({q:'N',e:'Z'}[k]||k.toUpperCase())+'</span>':'')+'<span class="g">'+glyph+'</span>'+name.split(' ')[0]+'<i></i>'});
+const ports=document.querySelectorAll('.port');ports[0].style.cssText='background:#14110f url(Face_Viper.png) center/cover';ports[1].style.cssText='background:#14110f url(Face_Havoc.png) center/cover;transform:scaleX(-1)';
+
+</script><link rel="stylesheet" href="vendetta.css"><script src="vendetta.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script src="js/profile.js"></script><script type="module" src="js/fight.js"></script><script src="js/pulse.js"></script><script src="js/pcgate.js"></script><script src="js/touch.js"></script><script src="js/audio.js"></script><script src="js/fullscreen.js"></script><script src="js/gamepad.js"></script></body></html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html><html><head><style>html{background:#050404}</style><meta charset="utf-8"><title>VENDETTA — Defeat</title><link rel="stylesheet" href="vendetta.css"></head><body data-ember="#d33a2c">
+<style>html,body{background:radial-gradient(ellipse at 35% 55%,#3a0c08,#050404 70%)}
+.wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:4vw;z-index:5}
+.hero{height:80vh;max-width:40vw;object-fit:contain;filter:grayscale(.85) brightness(.55) drop-shadow(0 0 30px #d33a2c55);transform:rotate(-4deg) translateY(4vh);animation:fall 1s cubic-bezier(.3,0,.3,1) both}@keyframes fall{from{opacity:0;transform:rotate(0) translateY(-2vh)}}
+.t{font-family:Cinzel;font-weight:900;font-size:clamp(52px,6.5vw,118px);line-height:.95;letter-spacing:.05em;color:#f3e9dc;text-shadow:0 0 34px #d33a2caa;animation:sh .5s .2s both}@keyframes sh{0%{opacity:0;transform:translateX(-8px)}30%{transform:translateX(8px)}60%{transform:translateX(-4px)}100%{opacity:1;transform:none}}
+.t span{display:block;font-size:.34em;color:#ff6a5a;letter-spacing:.3em}
+.sc{letter-spacing:.2em;font-weight:600;opacity:.8;margin:16px 0 26px}
+.loss{padding:20px 24px;border-color:#7a2a22;max-width:520px}.loss .l{letter-spacing:.22em;font-size:15px;opacity:.75}.loss .a{font-family:Cinzel;font-weight:900;font-size:50px;color:#ff6a5a}
+.tip{margin-top:18px;font-size:16px;opacity:.8;max-width:500px;line-height:1.4}.tip b{color:var(--gold)}
+.btns{display:flex;gap:14px;margin-top:26px}</style>
+<div class="wrap"><img class="hero" id="img"><div>
+<div class="t"><span>DEFEATED BY</span><b id="w">HAVOC</b></div><div class="sc" id="sc">ROUNDS 0 – 2</div>
+<div class="loss vd-panel vd-cut"><div class="l">AGAINST THE AI</div><div class="a" id="amt">DEFEAT</div><div style="font-size:15px;opacity:.75">Every fight still earns XP.</div></div>
+<div class="tip" id="tip"></div>
+<div class="btns"><button class="vd-btn main" id="re">REMATCH</button><button class="vd-btn" id="nw">NEW FIGHTER</button><button class="vd-btn" id="mn">MENU</button></div></div></div>
+<script src="vendetta.js"></script><script>
+const P=new URLSearchParams(location.search),me=(P.get('me')||'VIPER').toUpperCase(),w=(P.get('w')||'HAVOC').toUpperCase(),cap=s=>s[0]+s.slice(1).toLowerCase();
+document.getElementById('img').src='Portrait_'+cap(me)+'.png';document.getElementById('w').textContent=w;document.getElementById('sc').textContent='ROUNDS '+(()=>{const v=P.get('score')||'0';return /[-–]/.test(v)?v:v+' – 2'})();
+const TIPS={VIPER:'Use <b>N · Dust Blind</b> before you rush in. A blinded enemy misses most attacks.',HAVOC:'Keep moving when a blue ring appears under you. <b>Lightning Strike</b> can be dodged.',SIREN:'Stay at spear length. <b>Spear Thrust</b> outranges every other attack.',GALLOWS:'Throw the chain with <b>N · Dredge</b> when they back away. It drags them in for a free hit, but a jump or a block stops it.'};
+document.getElementById('tip').innerHTML='TIP · '+(TIPS[me]||'');
+if(P.get('mode')!=='ai'){document.querySelector('.loss .l').textContent='DUEL AGAINST A PLAYER';document.getElementById('amt').textContent='DUEL LOST'}
+document.getElementById('re').onclick=()=>dispatchEvent(new CustomEvent('rematch'));document.getElementById('nw').onclick=()=>VD.go('Character_Select_3D.html');document.getElementById('mn').onclick=()=>VD.go('Mode_Select.html');addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('.fcm.on'))VD.go('Mode_Select.html')},true);
+</script><script>/* wiring (fight result): fill stats from the match and make REMATCH replay the same fight */
+(()=>{const P=new URLSearchParams(location.search),st=document.querySelectorAll('.stats b'),v=[P.get('hits'),P.get('combo'),P.get('powers'),P.get('time')&&P.get('time')+'s'];
+if(P.get('hits')!==null)st.forEach((b,i)=>{if(v[i]!=null)b.textContent=v[i]});
+addEventListener('rematch',()=>{if(!P.get('p1'))return;const m=P.get('mode')||'ai';VD.go(m==='friend'?'Room_Screen.html':m==='online'?'Matchmaking.html?mode=online&p1='+P.get('p1'):'Versus_Screen.html?'+new URLSearchParams({p1:P.get('p1'),p2:P.get('p2'),mode:'ai'}))})})()</script><script>/* a draw (match level after 6 rounds) shows here as DRAW */
+(()=>{const P=new URLSearchParams(location.search);if(P.get('draw')!=='1')return;
+const t=document.querySelector('.t span');if(t)t.textContent='DRAW WITH';
+const L=document.querySelector('.loss');if(!L)return;
+document.getElementById('amt').textContent='DRAW';L.querySelector('div:last-child').textContent='Nobody won after six rounds.'})();
+</script><script src="js/profile.js"></script><script src="js/fightcard.js"></script><script src="js/pcgate.js"></script><script src="js/audio.js"></script><script src="js/fullscreen.js"></script><script src="js/gamepad.js"></script></body></html>

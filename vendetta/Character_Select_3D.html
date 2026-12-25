@@ -1,0 +1,182 @@
+<!DOCTYPE html><html><head><style>html{background:#050404}</style><meta charset="utf-8"><title>VENDETTA — Choose Your Fighter</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>:root{--c:#d9a95a;--ember:#ff8a2a;--text:#f3e9dc}*{box-sizing:border-box}
+body{margin:0;height:100vh;overflow:hidden;background:#050404;color:var(--text);font-family:Rajdhani,sans-serif}
+canvas{display:block}
+.ghost{position:fixed;left:-6vw;top:50%;transform:translateY(-55%);font-family:Cinzel;font-weight:900;font-size:25vw;color:transparent;-webkit-text-stroke:3px color-mix(in srgb,var(--c) 40%,transparent);white-space:nowrap;z-index:0;pointer-events:none;transition:opacity .4s}
+#c3{position:fixed;inset:0;z-index:1}
+.ui{position:fixed;inset:0;z-index:2;pointer-events:none}.ui *{pointer-events:auto}
+.top{position:absolute;top:8vh;left:0;right:0;text-align:center}.top h1{margin:0;font-family:Cinzel;font-weight:900;letter-spacing:.32em;font-size:clamp(16px,1.5vw,26px);opacity:.85}
+.top .ln{width:240px;height:2px;margin:10px auto 0;background:linear-gradient(90deg,transparent,var(--ember),transparent)}
+.brand{position:absolute;top:7.6vh;left:3vw;font-family:Cinzel;font-weight:900;font-size:22px;letter-spacing:.12em;background:linear-gradient(#fff4e0,#f5c84b 50%,#a8743a);-webkit-background-clip:text;color:transparent}
+.panel{position:absolute;right:5vw;top:50%;transform:translateY(-54%);width:min(34vw,540px)}
+/* fix: keep the info panel above the fighter thumbnails on shorter screens */
+.panel{top:auto;transform:none;bottom:calc(9vh + 128px);transform-origin:100% 100%}
+.idx{letter-spacing:.35em;font-weight:700;color:var(--c);font-size:16px}
+.nm{font-family:Cinzel;font-weight:900;font-size:clamp(56px,6.6vw,124px);line-height:.95;margin:6px 0;text-shadow:0 0 40px color-mix(in srgb,var(--c) 50%,transparent);animation:in .5s both}
+@keyframes in{from{opacity:0;transform:translateX(30px);letter-spacing:.2em}}
+.role{font-weight:700;letter-spacing:.3em;color:var(--c);font-size:clamp(15px,1.2vw,20px)}
+.bio{font-size:clamp(16px,1.15vw,20px);line-height:1.45;opacity:.82;margin:18px 0 24px}
+.stats{display:grid;grid-template-columns:90px 1fr;gap:10px 16px;align-items:center;font-weight:700;letter-spacing:.18em;font-size:14px;margin-bottom:26px}
+.sb{height:8px;background:#ffffff14;position:relative;clip-path:polygon(0 0,100% 0,calc(100% - 6px) 100%,0 100%)}.sb i{position:absolute;inset:0;width:0;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 50%,#000),var(--c));box-shadow:0 0 12px var(--c);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.pw{display:flex;gap:14px}.p{flex:1;border:1.5px solid color-mix(in srgb,var(--c) 55%,#000);background:linear-gradient(135deg,color-mix(in srgb,var(--c) 18%,transparent),#050404cc);padding:14px 16px;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.p .k{display:inline-block;color:#14110f;background:var(--ember);font-weight:700;padding:1px 8px;margin-right:8px}.p .t{font-weight:700;letter-spacing:.06em;font-size:15px;white-space:nowrap}.p .d{opacity:.7;font-size:15px;margin-top:6px;line-height:1.3}
+.picker{position:absolute;bottom:9vh;right:5vw;display:flex;gap:14px;align-items:center}
+.pk{width:96px;height:96px;position:relative;cursor:pointer;background:#14110f center/cover;border:2px solid #5a4126;filter:grayscale(.7) brightness(.6);transition:.25s;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+.pk:after{content:attr(data-n);position:absolute;left:0;right:0;bottom:0;padding:3px 0;text-align:center;font:700 12px Rajdhani;letter-spacing:.2em;background:linear-gradient(transparent,#050404ee)}
+.pk.on{filter:none;border-color:var(--ember);transform:translateY(-8px);box-shadow:0 0 24px rgba(255,138,42,.5)}
+.go{margin-left:18px;font:700 20px Rajdhani;letter-spacing:.25em;color:#14110f;background:var(--ember);border:0;padding:26px 36px;cursor:pointer;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+.go:hover{filter:brightness(1.15);box-shadow:0 0 30px rgba(255,138,42,.6)}.go.lk{background:#f5c84b}
+.hint{position:absolute;bottom:5.8vh;z-index:4;left:0;right:0;text-align:center;font-size:14px;letter-spacing:.18em;opacity:.8}
+#ld{position:fixed;inset:0;z-index:9;background:#050404;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;transition:opacity .6s}
+#ld .t{font-family:Cinzel;font-weight:900;font-size:30px;letter-spacing:.2em}#ld .b{width:min(400px,70vw);height:6px;border:1px solid #a8743a}#ld i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff8a2a,#f5c84b)}
+#fl{position:fixed;inset:0;z-index:8;background:#fff;opacity:0;pointer-events:none}
+.bars:before,.bars:after{content:"";position:fixed;left:0;right:0;height:4.5vh;background:#000;z-index:3}.bars:before{top:0}.bars:after{bottom:0}
+</style></head><body>
+<div class="ghost" id="gh"></div><div id="c3"></div><div class="bars"></div><div style="position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,transparent 40%,#050404b3 62%,#050404e6 100%),linear-gradient(#050404aa,transparent 22%,transparent 70%,#050404d9)"></div>
+<div class="ui"><div class="brand">VENDETTA</div><div class="top"><h1>CHOOSE YOUR FIGHTER</h1><div class="ln"></div></div>
+<div class="panel"><div class="idx" id="idx"></div><div class="nm" id="nm"></div><div class="role" id="role"></div><div id="sty" style="display:inline-block;margin-top:10px;font-weight:700;letter-spacing:.18em;font-size:13px;padding:4px 12px;border:1.5px solid var(--c);color:var(--c)"></div><div id="qt" style="margin-top:12px;font-style:italic;font-size:clamp(15px,1.1vw,19px);opacity:.85"></div><div class="bio" id="bio"></div>
+<div class="stats"><span>SPEED</span><div class="sb"><i id="s0"></i></div><span>POWER</span><div class="sb"><i id="s1"></i></div><span>REACH</span><div class="sb"><i id="s2"></i></div></div><div class="pw" id="pw"></div></div>
+<div class="picker" id="pick"></div><div class="hint">← → CHOOSE · ENTER LOCK IN · ESC BACK · R RANDOM</div></div>
+<div id="ld"><div class="t">VENDETTA</div><div class="b"><i id="lb"></i></div><div id="lt" style="letter-spacing:.2em;opacity:.7">SUMMONING FIGHTERS 0%</div></div><div id="fl"></div>
+<script type="module">
+import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+const MODE=new URLSearchParams(location.search).get('mode')||'ai';
+const F=[
+{n:"VIPER",bg:"BG_Desert.jpg",file:"Viper_animated.glb",idle:"Sword And Shield Idle",ts:1.15,pick:"Withdrawing Sword",win:"Victory",r:"DESERT ASSASSIN",style:"RUSHDOWN · FAST & CLOSE",line:"The sand already knows your name.",c:"#e0a85a",fx:"sand",s:[95,55,45],bio:"A ghost of the dunes. Strikes fast with twin curved daggers and vanishes before the sand settles.",p:[["N","DUST BLIND","Blinds the enemy, most attacks miss"],["Z","BLADE DASH","Unstoppable lunge through the foe"]]},
+{n:"HAVOC",bg:"BG_Storm.jpg",file:"Havoc_animated.glb",idle:"Fighting Idle",ts:.8,pick:"Punch Combo",win:"Victory",r:"LIGHTNING BRUTE",style:"BRAWLER · HEAVY HITS",line:"Stand still. The storm prefers it.",c:"#7fb2ff",fx:"spark",s:[40,98,55],bio:"Forged in the storm cliffs. Every punch carries thunder, and every step shakes the ground.",p:[["N","LIGHTNING STRIKE","Calls a bolt down on the target"],["Z","STUN WAVE","Shockwave that freezes nearby foes"]]},
+{n:"SIREN",bg:"water",file:"Siren_animated.glb",idle:"Staff Idle",ts:.9,pick:"Spear Thrust Slash",win:"Victory",r:"WATER GUARDIAN",style:"ZONER · LONG REACH",line:"Come closer. The tide is patient.",c:"#3fd6e0",fx:"water",s:[70,60,95],bio:"Keeper of the drowned shrine. Holds enemies at spear's length and turns the tide with the sea itself.",p:[["N","HEALING WAVE","Restores health with a rising tide"],["Z","WATER SHIELD","Barrier that absorbs incoming hits"]]},
+{n:"GALLOWS",bg:"BG_Harbour.jpg",file:"Gallows_animated.glb",idle:"Fighting Idle",ts:.7,pick:"Punch Combo",win:"Victory",r:"HOODED JAILER",style:"GRAPPLER · DRAGS YOU IN",line:"Nobody leaves without paying.",c:"#57c98a",fx:"mist",s:[50,75,80],bio:"Keeper of the harbour cells. Throws a ship's anchor along the floor, drags in whoever owes, and never lets go.",p:[["N","DREDGE","Hooks their leg from afar and drags them in"],["Z","DEAD WEIGHT","Slams the anchor down and stuns anyone close"]]}];
+const $=i=>document.getElementById(i);
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);
+R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.92;R.shadowMap.enabled=true;$('c3').appendChild(R.domElement);
+const S=new THREE.Scene();S.fog=new THREE.FogExp2(0x050404,.045);
+const cam=new THREE.PerspectiveCamera(30,innerWidth/innerHeight,.1,100);
+const comp=new EffectComposer(R);comp.addPass(new RenderPass(S,cam));const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.6,.5,.82);comp.addPass(bloom);comp.addPass(new OutputPass());
+S.add(new THREE.HemisphereLight(0x8090b0,0x100804,.35));
+const key=new THREE.DirectionalLight(0xffeedd,1.7);key.position.set(-2.5,4,4);key.castShadow=true;key.shadow.mapSize.set(2048,2048);S.add(key);
+const rimL=new THREE.SpotLight(0xffffff,90,12,.55,.6);rimL.position.set(-2.2,3.2,-2.5);S.add(rimL);
+const rimR=new THREE.SpotLight(0xffffff,90,12,.55,.6);rimR.position.set(2.4,2.6,-2.2);S.add(rimR);
+const under=new THREE.PointLight(0xffffff,6,4);under.position.set(0,.15,.8);S.add(under);
+// floor: dark glossy disc with glowing ring
+const floor=new THREE.Mesh(new THREE.CircleGeometry(6,64),new THREE.MeshStandardMaterial({color:0x0b0806,roughness:.35,metalness:.6}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;S.add(floor);
+const ringM=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9});const ring=new THREE.Mesh(new THREE.RingGeometry(.92,.98,96),ringM);ring.rotation.x=-Math.PI/2;ring.position.y=.01;S.add(ring);
+const glowM=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.18,depthWrite:false});const glow=new THREE.Mesh(new THREE.CircleGeometry(1.4,64),glowM);glow.rotation.x=-Math.PI/2;glow.position.y=.005;S.add(glow);
+// particles
+const N=900,pg=new THREE.BufferGeometry(),pp=new Float32Array(N*3),pv=new Float32Array(N);for(let i=0;i<N;i++){pp[i*3]=(Math.random()-.5)*10;pp[i*3+1]=Math.random()*4;pp[i*3+2]=(Math.random()-.5)*6-1;pv[i]=Math.random()}
+pg.setAttribute('position',new THREE.BufferAttribute(pp,3));const pm=new THREE.PointsMaterial({size:.035,color:0xffffff,transparent:true,opacity:.8,depthWrite:false,blending:THREE.AdditiveBlending});S.add(new THREE.Points(pg,pm));
+const bolt=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xcfe3ff,transparent:true,opacity:0}));S.add(bolt);
+
+// ---- animated backdrop ----
+const BGV=`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
+const BGF=`uniform sampler2D map;uniform float t,mode,flash,dim;uniform vec3 tint;varying vec2 vUv;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p*=2.;a*=.5;}return v;}
+void main(){vec2 uv=vUv;vec3 c;
+ if(mode<.5){ // desert: slow pan + heat shimmer + drifting dust
+  uv=vec2(.08+uv.x*.84+sin(t*.04)*.06,.06+uv.y*.88);uv.x+=sin(uv.y*40.+t*3.)*.0015*(1.-uv.y);
+  c=texture2D(map,uv).rgb;float d=fbm(vec2(vUv.x*3.-t*.12,vUv.y*2.));c+=vec3(.9,.6,.35)*smoothstep(.55,.9,d)*.25*(1.-vUv.y);}
+ else if(mode<1.5){ // storm: rolling clouds over the sky + lightning flash
+  uv=vec2(.06+uv.x*.88+sin(t*.03)*.05,.05+uv.y*.9);c=texture2D(map,uv).rgb;
+  float cl=fbm(vec2(vUv.x*2.5-t*.05,vUv.y*2.+t*.02));c=mix(c,c*vec3(.6,.7,.9)+vec3(.05,.07,.12)*cl,smoothstep(.45,1.,vUv.y)*.6);
+  c+=vec3(.6,.75,1.)*flash*(.4+.6*smoothstep(.3,1.,vUv.y));}
+ else{ // water: deep gradient + moving caustic ripples + god rays
+  vec2 p=vUv*vec2(6.,3.);float a=fbm(p+vec2(t*.15,t*.08)),b=fbm(p*1.7-vec2(t*.1,-t*.12));float caus=pow(1.-abs(a-b)*2.2,6.);
+  c=mix(vec3(.0,.03,.06),vec3(.02,.22,.28),vUv.y);c+=vec3(.25,.9,.95)*caus*.35*vUv.y;
+  float ray=pow(max(0.,sin((vUv.x+vUv.y*.35)*18.+t*.4)),12.)*smoothstep(.3,1.,vUv.y);c+=vec3(.3,.9,1.)*ray*.18;}
+ c*=tint*dim;float v=1.-smoothstep(.3,.95,length((vUv-vec2(.45,.5))*vec2(1.,1.4)));gl_FragColor=vec4(c*mix(.45,1.,v),1.);}`;
+const tl=new THREE.TextureLoader(),TEX={};
+['BG_Desert.jpg','BG_Storm.jpg','BG_Harbour.jpg'].forEach(f=>{TEX[f]=tl.load(f);TEX[f].colorSpace=THREE.SRGBColorSpace});
+const bgU={map:{value:null},t:{value:0},mode:{value:0},flash:{value:0},dim:{value:1},tint:{value:new THREE.Color(1,1,1)}};
+const bgM=new THREE.ShaderMaterial({uniforms:bgU,vertexShader:BGV,fragmentShader:BGF,fog:false,depthWrite:false});
+const bgP=new THREE.Mesh(new THREE.PlaneGeometry(22,9.4),bgM);bgP.position.set(0,2.4,-7);bgP.renderOrder=-1;S.add(bgP);
+function setBG(f){bgU.mode.value=f.bg==='BG_Desert.jpg'?0:f.bg==='water'?2:1;bgU.map.value=TEX[f.bg]||TEX['BG_Storm.jpg'];bgU.dim.value=0;}
+
+// load fighters
+const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),M=[];let loaded=0;
+const iron=F[3]?Promise.all([import('./js/carry.js'),loader.loadAsync('Gallows_anchor.glb')]):null;iron&&iron.catch(()=>{});
+F.forEach((f,i)=>loader.load(f.file,g=>{const m=g.scene;m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});m.visible=false;S.add(m);
+ const mix=new THREE.AnimationMixer(m),A={};g.animations.forEach(c=>A[c.name]=mix.clipAction(c));M[i]={m,mix,A,cur:null};if(f.n==='GALLOWS')iron.then(([{Carry},a])=>{M[i].carry=new Carry(m,S,a);m.traverse(o=>{if(o.isSkinnedMesh&&!/Mouth$/.test(o.name))o.material.color.setScalar(2.6)});m.scale.setScalar(.95);M[i].carry.arms[1].to.set(-.52,1.14,.2);   // turned toward us, so the anchor hangs beside him
+ M[i].carry.show(sel===i)}).catch(e=>console.warn('[carry]',e));
+ if(++loaded===F.length){$('ld').style.opacity=0;setTimeout(()=>$('ld').remove(),600);show(0,true)}},e=>{const p=Math.min(99,Math.round((loaded+(e.total?e.loaded/e.total:0))/F.length*100));$('lb').style.width=p+'%';$('lt').textContent='SUMMONING FIGHTERS '+p+'%'}));
+function play(k,name,loop,ts=1){const x=M[k],a=x.A[name]||x.A[F[k].idle];if(!a)return 0;if(x.cur&&x.cur!==a)x.cur.fadeOut(.25);a.reset();a.timeScale=ts;a.setLoop(loop?THREE.LoopRepeat:THREE.LoopOnce);a.clampWhenFinished=!loop;a.fadeIn(.25).play();x.cur=a;return a.getClip().duration/ts}
+let sel=0,locked=false,intro=0;const col=new THREE.Color();
+const pick=$('pick');F.forEach((f,i)=>{const d=document.createElement('div');d.className='pk';d.dataset.n=f.n;d.style.borderBottom='4px solid '+f.c;d.style.backgroundImage=`url(Face_${f.n[0]+f.n.slice(1).toLowerCase()}.png)`;d.onclick=()=>show(i);pick.appendChild(d)});
+const go=document.createElement('button');go.className='go';go.textContent='LOCK IN';go.onclick=lock;pick.appendChild(go);
+function show(i,first){if(locked||!M[0])return;i=(i+F.length)%F.length;if(i===sel&&!first)return;const prev=sel;sel=i;const f=F[i];
+ M.forEach((x,k)=>{x.m.visible=k===i;x.carry&&x.carry.show(k===i)});const x=M[i];x.m.rotation.y=.55;x.m.position.set(-.55,0,0);
+ play(i,f.pick,false,1.1);setTimeout(()=>{if(sel===i&&!locked)play(i,f.idle,true,f.ts)},900);intro=1;
+ document.documentElement.style.setProperty('--c',f.c);col.set(f.c);if(f.fx==='mist')col.lerp(new THREE.Color(0xfff4e6),.65);rimL.color.copy(col);rimR.color.copy(col);under.color.copy(col);col.set(f.c);ringM.color.copy(col);glowM.color.copy(col);pm.color.copy(col);
+ setBG(f);$('gh').textContent=f.n;$('idx').textContent='0'+(i+1)+' / 0'+F.length;const nm=$('nm');nm.textContent=f.n;nm.style.animation='none';nm.offsetHeight;nm.style.animation='';
+ $('role').textContent=f.r;$('sty').textContent=f.style;$('qt').textContent='“'+f.line+'”';$('bio').textContent=f.bio;f.s.forEach((v,k)=>{const e=$('s'+k);e.style.width='0';setTimeout(()=>e.style.width=v+'%',80)});
+ $('pw').innerHTML=f.p.map(p=>`<div class="p"><span class="k">${p[0]}</span><span class="t">${p[1]}</span><div class="d">${p[2]}</div></div>`).join('');
+ [...pick.querySelectorAll('.pk')].forEach((e,k)=>e.classList.toggle('on',k===i))}
+function lock(){if(locked)return;locked=true;go.textContent='LOCKED';go.classList.add('lk');play(sel,F[sel].win,false,1);bloom.strength=2.2;
+ const fl=$('fl');fl.style.transition='none';fl.style.opacity=.6;requestAnimationFrame(()=>{fl.style.transition='opacity .6s';fl.style.opacity=0});dispatchEvent(new CustomEvent('fighterSelected',{detail:{fighter:F[sel].n,mode:MODE}}));setTimeout(()=>{if(locked)location.href=(MODE==='practice'?'Fight_HUD.html?mode=ai&practice=1&p1='+F[sel].n+'&p2='+F[(sel+1)%F.length].n:MODE==='story'?'Cutscene.html?scene=fight1&p1='+F[sel].n:MODE==='ai'?'Versus_Screen.html?mode=ai&p1='+F[sel].n+'&p2='+F[(sel+1+(Math.random()*(F.length-1)|0))%F.length].n:'Matchmaking.html?mode='+MODE+'&p1='+F[sel].n)},2600)}
+window.__vdSel=()=>F[sel].n;window.__vdModel=n=>{const k=F.findIndex(f=>f.n===n);return M[k]&&M[k].m};
+function back(){if(!locked){location.href='Mode_Select.html';return}locked=false;go.textContent='LOCK IN';go.classList.remove('lk');play(sel,F[sel].idle,true,F[sel].ts)}
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(sel+1);if(e.key==='ArrowLeft')show(sel-1);if(e.key==='Enter')lock();if(e.key==='Escape')back();if(e.key.toLowerCase()==='r')show(Math.random()*F.length|0)});
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight);comp.setSize(innerWidth,innerHeight)});
+let mx=0,my=0;addEventListener('mousemove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+const clk=new THREE.Clock();let t=0;
+(function loop(){requestAnimationFrame(loop);const dt=Math.min(clk.getDelta(),.05);t+=dt;M.forEach((x,i)=>{if(!x)return;const c=i===sel&&x.carry;c&&c.before();x.mix.update(dt);c&&c.after(dt,x.cur!==x.A[F[i].idle])});
+ intro=Math.max(0,intro-dt*1.4);const push=intro*intro;
+ cam.position.set(1.1+Math.sin(t*.25)*.12+mx*.35,1.05+my*-.15+push*.2,4.6-push*1.0);cam.lookAt(-.1,.98,0);
+ if(M[sel])M[sel].m.rotation.y=.5+Math.sin(t*.3)*.06;
+ bloom.strength+= ((locked?1.2:.6)-bloom.strength)*.05;ring.scale.setScalar(1+Math.sin(t*2)*.03);ringM.opacity=.55+.35*Math.sin(t*2);
+ const fx=F[sel].fx,a=pg.attributes.position;
+ for(let i=0;i<N;i++){const v=pv[i];if(fx==='sand'){a.array[i*3]+=dt*(.6+v);a.array[i*3+1]+=Math.sin(t+v*9)*dt*.1;if(a.array[i*3]>5)a.array[i*3]=-5}
+  else if(fx==='spark'){a.array[i*3+1]+=dt*(.5+v*1.4);a.array[i*3]+=Math.sin(t*4+v*30)*dt*.2;if(a.array[i*3+1]>4)a.array[i*3+1]=0}
+  else{a.array[i*3+1]+=dt*(.15+v*.3);a.array[i*3]+=Math.sin(t+v*7)*dt*.08;if(a.array[i*3+1]>4)a.array[i*3+1]=0}}
+ a.needsUpdate=true;pm.size=fx==='water'?.06:fx==='spark'?.03:.04;
+ if(fx==='spark'&&Math.random()<.02){const pts=[];let x=-2.5+Math.random()*1.5,y=4.5;while(y>0){pts.push(new THREE.Vector3(x,y,-2.5));x+=(Math.random()-.5)*.5;y-=.35}bolt.geometry.setFromPoints(pts);bolt.material.opacity=1;rimL.intensity=260;bgU.flash.value=.9}
+ bolt.material.opacity*=.85;rimL.intensity+=(90-rimL.intensity)*.15;
+ bgU.t.value=t;bgU.dim.value+=((bgU.mode.value<.5?.5:.68)-bgU.dim.value)*.05;bgU.flash.value*=.86;bgP.position.x=-cam.position.x*.15;
+ comp.render()})();
+</script><script>/* fix: shrink the info panel to fit between the title and the fighter thumbnails */
+(()=>{const fit=()=>{const p=document.querySelector('.panel'),k=document.getElementById('pick');if(!p||!k)return;p.style.transform='none';
+const room=k.getBoundingClientRect().top-24-innerHeight*.14,h=p.offsetHeight;p.style.transform=h>room?`scale(${Math.max(.55,room/h)})`:'none'};
+addEventListener('resize',fit);addEventListener('load',fit);new MutationObserver(fit).observe(document.querySelector('.panel'),{childList:true,subtree:true,characterData:true});setTimeout(fit,500)})()</script><script src="js/pcgate.js"></script><script src="js/audio.js"></script><script src="js/fullscreen.js"></script><script src="js/gamepad.js"></script><style>#vdBack{position:fixed;top:7.4vh;right:3vw;z-index:60;font:700 15px Rajdhani,sans-serif;letter-spacing:.2em;opacity:.75;cursor:pointer;background:none;border:0;color:#f3e9dc;transition:opacity .2s,color .2s,letter-spacing .25s}#vdBack:hover{opacity:1;color:#ff8a2a;letter-spacing:.28em}#vdBack:active{transform:scale(.96)}</style><button id="vdBack">ESC · BACK</button>
+<script>(function(){const back=()=>{location.href='Mode_Select.html'};document.getElementById('vdBack').onclick=back;addEventListener('keydown',e=>{if(e.key==='Escape')back()})})();</script>
+<style>body:has(#ld) #vdDiff{display:none}#vdDiff{position:fixed;top:calc(4.5vh + 78px);left:50%;transform:translateX(-50%);z-index:60;display:flex;gap:6px;align-items:center;font:700 13px Rajdhani,sans-serif;letter-spacing:.2em;color:#f3e9dccc}#vdDiff button{font:700 13px Rajdhani,sans-serif;letter-spacing:.2em;color:#f3e9dc;background:#14110fcc;border:1.5px solid #a8743a66;padding:5px 12px;cursor:pointer;transition:.15s}#vdDiff button:hover{border-color:#ff8a2a;color:#ff8a2a;transform:translateY(-2px)}#vdDiff button.on{background:#ff8a2a;color:#14110f;border-color:#ff8a2a}</style>
+<div id="vdDiff"><span>AI LEVEL&nbsp;</span><button data-d="easy">EASY</button><button data-d="normal">NORMAL</button><button data-d="hard">HARD</button></div>
+<script>(function(){const m=new URLSearchParams(location.search).get('mode')||'ai',el=document.getElementById('vdDiff');if(m!=='ai'){el.remove();return}
+const set=d=>{sessionStorage.setItem('vd.diff',d);el.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.d===d))};
+el.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();set(b.dataset.d);b.blur()});set(sessionStorage.getItem('vd.diff')||'normal')})();</script>
+<style>body:has(#ld) #vdStyle{display:none}#vdStyle{position:fixed;top:19vh;left:3vw;z-index:60;display:grid;grid-template-columns:auto auto;gap:7px;width:250px;font:700 13px Rajdhani,sans-serif;letter-spacing:.14em;color:#f3e9dccc}#vdStyle span{grid-column:1/-1}#vdStyle span+button~span{font-size:15px;line-height:1.3;color:#f3e9dc}#vdStyle button{font:700 13px Rajdhani,sans-serif;letter-spacing:.2em;color:#f3e9dc;background:#14110fcc;border:1.5px solid #a8743a66;padding:5px 12px;cursor:pointer;transition:.15s}#vdStyle button:hover{border-color:#ff8a2a;color:#ff8a2a}#vdStyle button.on{background:#ff8a2a;color:#14110f;border-color:#ff8a2a}</style>
+<div id="vdStyle"></div>
+<script type="module">/* second fighting style: free fights and practice only (js/fighters.js style2) */
+import { FIGHTERS } from './js/fighters.js';
+const m = new URLSearchParams(location.search).get('mode') || 'ai', el = document.getElementById('vdStyle');
+if (m !== 'ai' && m !== 'practice') el.remove(); else {
+  let who = '', st = sessionStorage.getItem('vd.style') === '1' ? 1 : 0;
+  const draw = () => { const f = FIGHTERS[who]; if (!f) return; el.innerHTML = '<span title="Duels always use the first style">STYLE VS AI</span>' + [f.style1, f.style2].map((s, i) => `<button data-s="${i}" class="${i === st ? 'on' : ''}" title="${s.text}">${s.name}</button>`).join('') + `<span style="letter-spacing:.03em">${[f.style1, f.style2][st].text}</span>`; };
+  el.onclick = e => { e.stopPropagation(); const s = e.target.dataset && e.target.dataset.s; if (s === undefined) return; st = +s; sessionStorage.setItem('vd.style', String(st)); e.target.blur(); draw(); };
+  const sel = () => window.__vdSel && window.__vdSel(); setInterval(() => { const n = sel(); if (n && n !== who) { who = n; draw(); } }, 120);
+}
+</script>
+<style>body:has(#ld) #vdLook{display:none}#vdLook{position:fixed;top:19vh;left:3vw;z-index:60;width:270px;font:700 13px Rajdhani,sans-serif;letter-spacing:.14em;color:#f3e9dccc}#vdLook.low{top:calc(19vh + 104px)}#vdLook .r{display:flex;gap:7px;margin:6px 0 10px}
+#vdLook button{font:700 13px Rajdhani,sans-serif;letter-spacing:.1em;color:#f3e9dc;background:#14110fcc;border:1.5px solid #a8743a66;padding:5px 9px;cursor:pointer;transition:.15s;white-space:nowrap}#vdLook .w{width:38px;height:30px;padding:0;position:relative}#vdLook .w i{position:absolute;inset:5px;background:var(--w)}#vdLook button.no{opacity:.62}#vdLook .w.no i{opacity:.45}#vdLook .w.no:after{content:"?";position:absolute;inset:0;line-height:27px;font-size:16px;color:#fff}
+#vdLook button:hover,#vdLook button:focus-visible{border-color:#ff8a2a;outline:0}#vdLook button.on{border-color:#ff8a2a;box-shadow:0 0 0 1.5px #ff8a2a}#vdLook .t{font-size:15px;line-height:1.3;letter-spacing:.04em;color:#f3e9dc;min-height:40px}#vdLook .t b{color:#f5c84b}</style>
+<div id="vdLook"></div><script src="js/profile.js"></script>
+<script type="module">/* outfit and Seal for the chosen fighter: looks only, so they work in every mode (js/profile.js, js/outfit.js) */
+import { dress } from './js/outfit.js';
+const el = document.getElementById('vdLook'), V = window.VDProfile; let who = '', shown = null, note = '';
+if (document.getElementById('vdStyle')) el.classList.add('low');
+const at = (k, i) => V.unlocks(who).find(u => u.kind === k && u.i === i) || { open: true };
+function draw() {
+  const L = V.look(who), b = (k, i, cls, body, name) => { const u = at(k, i); return `<button data-k="${k}" data-i="${i}" class="${cls}${u.open ? '' : ' no'}${(k === 'o' ? L.o : L.s) === i ? ' on' : ''}" title="${name}${u.open ? '' : ' · ' + u.text}" aria-label="${name}">${body}</button>`; };
+  el.innerHTML = `<span>OUTFIT</span><div class="r">${V.OUTFITS[who].map((o, i) => b('o', i, 'w', `<i style="--w:${o[1]}"></i>`, o[0])).join('')}</div><span>SEAL · FINISHER</span><div class="r" style="flex-wrap:wrap">${V.SEALS[who].map((s, i) => b('s', i, '', s, s)).join('')}</div><div class="t">${note || `<b>${V.OUTFITS[who][L.o][0]}</b> · ${V.SEALS[who][L.s]}`}</div>`;
+}
+el.onclick = e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); const k = b.dataset.k, i = +b.dataset.i, u = at(k, i), name = k === 'o' ? V.OUTFITS[who][i][0] : V.SEALS[who][i];
+  if (u.open) { V.setLook(who, k, i); note = ''; } else note = `<b>${name}</b> · LOCKED<br>${u.text} · ${u.have}/${u.need}`;
+  if (k === 'o') dress(window.__vdModel(who), who, shown = i);   // a locked outfit can be tried on here
+  draw(); };
+setInterval(() => { const n = window.__vdSel && window.__vdSel(); if (!n || !window.__vdModel(n)) return;
+  if (n !== who) { if (who && shown !== V.look(who).o) dress(window.__vdModel(who), who, V.look(who).o); who = n; note = ''; shown = V.look(n).o; dress(window.__vdModel(n), n, shown); draw(); } }, 120);
+</script>
+</body></html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html><html><head><style>html{background:#050404}</style><meta charset="utf-8"><title>VENDETTA — Story</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#050404;color:#f3e9dc;font-family:Rajdhani,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.bar{position:fixed;left:0;right:0;height:11vh;background:#000;z-index:3;transition:height .8s}.bar.t{top:0}.bar.b{bottom:0}
+#sub{position:fixed;left:0;right:0;bottom:13.5vh;z-index:4;text-align:center;padding:0 10vw;opacity:0;transition:opacity .25s}
+#sub.on{opacity:1}#sub .w{font-weight:700;letter-spacing:.3em;font-size:14px;margin-bottom:6px}
+#sub .t{font-family:Cinzel,serif;font-weight:700;font-size:clamp(20px,2.1vw,34px);line-height:1.3;text-shadow:0 2px 14px #000,0 0 30px #000}
+#skip{position:fixed;top:calc(11vh + 14px);right:3vw;z-index:6;font:700 14px Rajdhani;letter-spacing:.25em;color:#f3e9dc;background:#0d0a08b0;border:1.5px solid #a8743a66;padding:7px 16px;cursor:pointer;opacity:.8;transition:.2s}
+#skip:hover{opacity:1;border-color:#ff8a2a;color:#ff8a2a}
+#ttl{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;flex-direction:column;font-family:Cinzel,serif;font-weight:900;font-size:clamp(34px,5vw,84px);letter-spacing:.16em;text-align:center;opacity:0;transition:opacity 1.2s;pointer-events:none;
+ background:radial-gradient(ellipse at center,#050404b0,#050404f0);text-shadow:0 0 40px rgba(255,138,42,.55)}
+#ttl.on{opacity:1}#ttl small{font:700 15px Rajdhani;letter-spacing:.4em;opacity:.7;margin-top:14px}
+#ld{position:fixed;inset:0;z-index:9;background:#050404;display:flex;align-items:center;justify-content:center;font:700 16px Rajdhani;letter-spacing:.3em;opacity:1;transition:opacity .6s}
+#hint{position:fixed;left:50%;top:calc(11vh + 14px);transform:translateX(-50%);z-index:6;font:700 14px Rajdhani;letter-spacing:.3em;color:#f3e9dc;text-shadow:0 2px 10px #000;pointer-events:none;opacity:0;transition:opacity .8s}
+#hint.on{opacity:.85}
+#fade{position:fixed;inset:0;z-index:8;background:#000;opacity:0;pointer-events:none;transition:opacity .7s}
+</style></head><body>
+<canvas id="c"></canvas><div class="bar t"></div><div class="bar b"></div>
+<div id="sub"><div class="w" id="who"></div><div class="t" id="txt"></div></div>
+<div id="hint">PRESS ESC TO SKIP</div><button id="skip">SKIP · ESC</button><div id="ttl"></div><div id="fade"></div><div id="ld">LOADING SCENE…</div>
+<script src="js/profile.js"></script><script type="module" src="js/cutscene.js"></script>
+<script src="js/pcgate.js"></script><script src="js/audio.js"></script><script src="js/fullscreen.js"></script><script src="js/gamepad.js"></script>
+</body></html>

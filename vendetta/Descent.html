@@ -1,0 +1,122 @@
+<!DOCTYPE html><html lang="en"><head><style>html{background:#050404}</style><meta charset="utf-8"><title>VENDETTA — The Descent</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>:root{--bronze:#a8743a;--ember:#ff8a2a;--gold:#f5c84b;--text:#f3e9dc;--c:#e0a85a}*{box-sizing:border-box}
+body{margin:0;height:100vh;overflow:hidden;background:radial-gradient(ellipse at 50% 20%,#2a1a10,#050404 70%);color:var(--text);font-family:Rajdhani,sans-serif}
+.bars:before,.bars:after{content:"";position:fixed;left:0;right:0;height:4.5vh;background:#000;z-index:3}.bars:before{top:0}.bars:after{bottom:0}
+.back{position:fixed;top:6.6vh;right:3vw;font:700 15px Rajdhani,sans-serif;letter-spacing:.2em;opacity:.8;cursor:pointer;background:none;border:0;color:var(--text);z-index:4}.back:hover{color:var(--ember)}
+#app{position:fixed;inset:5.5vh 0 5.5vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2vh,24px);padding:0 4vw;animation:fi .35s both}@keyframes fi{from{opacity:0;transform:translateY(10px)}}
+h1{margin:0;font:900 clamp(28px,5.2vh,56px) Cinzel,serif;letter-spacing:.12em;text-align:center;text-shadow:0 0 30px rgba(255,138,42,.4)}
+.sub{letter-spacing:.12em;font-weight:600;color:#d8b27e;font-size:18px;text-align:center;max-width:820px;line-height:1.35}
+.row{display:flex;gap:18px;justify-content:center;align-items:stretch}
+button.k{font:700 19px Rajdhani,sans-serif;letter-spacing:.18em;color:var(--text);background:#14110fd9;border:2px solid var(--bronze);padding:12px 28px;cursor:pointer;transition:.15s}button.k:hover,button.k:focus-visible,button.k.on{border-color:var(--ember);background:var(--ember);color:#14110f;outline:0}
+button.k small{display:block;font-size:14px;letter-spacing:.06em;opacity:.85;margin-top:2px}button.k:disabled{opacity:.5;pointer-events:none}
+.who{width:clamp(132px,13vw,195px);height:clamp(150px,29vh,270px);position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 90%,color-mix(in srgb,var(--c) 45%,transparent),#0d0a08 70%);border:2px solid #5a4126;cursor:pointer;padding:0;color:inherit;font:inherit;transition:.2s;filter:brightness(.7)}
+.who img{position:absolute;left:50%;bottom:-4%;height:98%;transform:translateX(-50%)}.who b{position:absolute;left:0;right:0;bottom:6px;font:900 21px Cinzel,serif;letter-spacing:.08em;text-shadow:0 2px 8px #000,0 0 4px #000}.who.on,.who:hover,.who:focus-visible{border-color:var(--c);filter:none;outline:0}.who.on{box-shadow:0 0 26px color-mix(in srgb,var(--c) 45%,transparent)}
+.map{display:flex;align-items:flex-start}.fl{width:clamp(96px,10vw,138px);text-align:center;font-weight:700;letter-spacing:.05em;font-size:14px;line-height:1.2;opacity:.6}.fl i{display:block;width:64px;height:64px;margin:0 auto 6px;border:2px solid #5a4126;background:#0d0a08 center/cover;transform:rotate(45deg) scale(.78);overflow:hidden;filter:grayscale(.7)}
+.fl i u{display:block;position:absolute;inset:-14px;background:center/cover;transform:rotate(-45deg)}.fl.now{opacity:1}.fl.now i{border-color:var(--ember);box-shadow:0 0 22px var(--ember);filter:none}.fl.won{opacity:.9;color:#6fd18b}.fl.won i{border-color:#6fd18b}.fl.boss i{border-width:4px}.fl em{display:block;font-style:normal;color:#8ec5ff;font-size:13px}.ln{width:2vw;height:2px;background:#5a4126;margin-top:32px}
+.hp{width:min(520px,60vw);font-weight:700;letter-spacing:.1em;font-size:16px;display:flex;align-items:center;gap:12px;justify-content:center}.hp div{flex:1;height:14px;border:2px solid #c08a48;background:#1a0604}.hp div i{display:block;height:100%;background:linear-gradient(#ffc061,#e0621a)}
+.card{width:clamp(210px,23vw,300px);min-height:clamp(170px,31vh,270px);padding:18px 18px 16px;text-align:left;background:linear-gradient(#1b130d,#0d0a08);border:2px solid var(--bronze);cursor:pointer;color:inherit;font:600 18px/1.35 Rajdhani,sans-serif;transition:.18s;position:relative}.card:hover,.card:focus-visible,.card.on{border-color:var(--ember);transform:translateY(-7px);box-shadow:0 12px 34px #000,0 0 26px rgba(255,138,42,.4);outline:0}
+.card .g{font-size:42px;line-height:1.1;color:var(--ember)}.card b{display:block;font:900 22px/1.15 Cinzel,serif;color:var(--gold);margin:8px 0 8px;letter-spacing:.03em}.card .n{position:absolute;top:10px;right:13px;font-weight:700;opacity:.55}.card .o{color:#8ec5ff;font-size:14px;letter-spacing:.1em}
+.own{font-weight:700;font-size:15px;letter-spacing:.06em;opacity:.9;text-align:center}
+.board{width:min(430px,34vw);border:1.5px solid #5a4126;background:#0d0a08cc;padding:12px 16px;font-weight:600;font-size:16px}.board h2{margin:0 0 6px;font:900 18px Cinzel,serif;color:var(--gold);letter-spacing:.06em}.board div{white-space:nowrap;display:flex;justify-content:space-between;gap:12px;line-height:1.5}.board div.me{color:var(--ember)}.board small{opacity:.8;font-size:15px}
+.big{font:900 clamp(44px,9vh,92px) Cinzel,serif;color:var(--gold);line-height:1;letter-spacing:.03em}.pts{font-weight:700;letter-spacing:.06em;font-size:16px;opacity:.9;text-align:center}.xp{font-size:16px;font-weight:600;letter-spacing:.05em;color:#ffb36a;text-align:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style></head><body>
+<div class="bars"></div><button class="back" id="back">ESC · BACK</button><main id="app"></main>
+<script src="js/profile.js"></script><script src="js/pulse.js"></script>
+<script type="module">
+// The Descent's own screens: pick a fighter, choose a power after each win, and see how deep you got.
+// The rules are in js/descent.js; the fights are Fight_HUD.html?descent=1; the run lives in localStorage vd.run.
+import { FIGHTERS } from './js/fighters.js';
+import { BOONS } from './js/sim/boons.js';
+import { NAMES, FLOORS, FREE, foes, offers, newRun, choose, dayOf, dailySeed } from './js/descent.js';
+import { nameOf, NAME_COUNT } from './js/names.js';
+const $ = document.getElementById('app'), get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } };
+const COL = { VIPER: '#e0a85a', HAVOC: '#7fb2ff', SIREN: '#3fd6e0', GALLOWS: '#57c98a' }, cap = p => p[0] + p.slice(1).toLowerCase(), hex = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toString(16).padStart(2, '0')).join('');
+const me = get('vd.id', null) || { id: hex(12), name: Math.floor(Math.random() * NAME_COUNT) }; put('vd.id', me);
+let run = get('vd.run', null), p = (run && run.p) || localStorage.getItem('vd.descentP') || 'VIPER', style = run ? run.style : 0, earned = null, keys = {};
+if (run && run.v !== 1) run = null;
+const today = () => dayOf(new Date()), pulse = e => window.VDPulse && VDPulse.send(e);
+const paint = html => { $.innerHTML = html; $.style.animation = 'none'; void $.offsetWidth; $.style.animation = ''; };
+const go = u => { document.body.style.transition = 'opacity .25s'; document.body.style.opacity = 0; setTimeout(() => { location.href = u; }, 250); };
+const save = r => { run = r; put('vd.run', r); };
+
+/** Into the fight on this floor. */
+function fight() { const f = foes(run.seed)[run.floor]; go(`Fight_HUD.html?mode=ai&descent=1&p1=${run.p}&p2=${f.p}&arena=${f.arena}`); }
+function start(daily) {
+  localStorage.setItem('vd.descentP', p); pulse(daily ? 'daily_start' : 'descent_start');
+  save(newRun({ p, style, seed: FREE + hex(8), day: daily ? today() : null })); fight();
+}
+const map = r => { const F = foes(r.seed); return `<div class="map">${F.map((f, i) => `${i ? '<div class="ln"></div>' : ''}<div class="fl ${i < r.floor ? 'won' : i === r.floor ? 'now' : ''} ${f.boss ? 'boss' : ''}"><i><u style="background-image:url(Face_${cap(f.p)}.png)"></u></i>${i < r.floor ? '✓ ' : ''}${f.name}${i >= r.floor ? `<em>${[f.style ? FIGHTERS[f.p].style2.name : '', ...f.boons.map(k => BOONS[k].name)].filter(Boolean).join(' · ')}</em>` : ''}</div>`).join('')}</div>`; };
+const owned = r => r.boons.length || r.style ? `<div class="own">YOU CARRY · ${[r.style ? FIGHTERS[r.p].style2.name : '', ...r.boons.map(k => BOONS[k].glyph + ' ' + BOONS[k].name)].filter(Boolean).join(' &nbsp; ')}</div>` : '';
+const hp = r => `<div class="hp">HEALTH<div><i style="width:${r.hp}%"></i></div>${Math.ceil(r.hp)}</div>`;
+
+/** Today's scoreboard (api/daily.js). Off the network, or before the store is connected, it shows your own best. */
+async function board(sent) {
+  const el = document.getElementById('board'); if (!el) return; const best = get('vd.best', {}), d = today();
+  const own = `<h2>TODAY'S DESCENT</h2><small>${best.day === d ? 'Your best today: <b>' + best.daily + '</b>' : 'You have not gone down today.'}</small><div style="display:block;white-space:normal;margin-top:8px;opacity:.8;font-size:15px">Waiting below: ${foes(dailySeed(d)).map(f => cap(f.p)).join(', ')}.</div>`; el.innerHTML = own;
+  let b = sent; if (!b) try { const r = await fetch(`/api/daily?day=${d}&id=${me.id}`); b = r.ok ? await r.json() : null; } catch (e) { b = null; }
+  if (!b || b.off || b.error || !b.top || !document.getElementById('board')) return;
+  el.innerHTML = `<h2>TODAY'S DESCENT</h2>${b.top.length ? b.top.slice(0, 7).map((t, i) => `<div class="${t.me ? 'me' : ''}"><span>${i + 1}. ${t.name}</span><span>${t.p} · ${t.score}</span></div>`).join('') : '<small>Nobody has gone down yet today. Be the first.</small>'}${b.place > 7 ? `<div class="me"><span>${b.place}. ${nameOf(me.name)}</span><span>${b.best}</span></div>` : ''}`;
+}
+
+function lobby() {
+  const s = FIGHTERS[p], best = get('vd.best', {}), going = run && (run.state === 'fight' || run.state === 'choose');
+  paint(`<h1>THE DESCENT</h1><div class="sub">Five fights, one health bar. Win, take a power, go deeper.</div>
+  <div class="row"><div class="row" style="gap:12px">${NAMES.map(n => `<button class="who ${n === p ? 'on' : ''}" data-p="${n}" style="--c:${COL[n]}"><img src="Hero_${cap(n)}.png" alt=""><b>${n}</b></button>`).join('')}</div><div class="board" id="board"></div></div>
+  <div class="row">${[s.style1, s.style2].map((t, i) => `<button class="k ${i === style ? 'on' : ''}" data-s="${i}" style="font-size:17px;padding:8px 20px;max-width:400px">${t.name}<small>${t.text}</small></button>`).join('')}</div>
+  <div class="row">${going ? '<button class="k" data-a="go">CONTINUE<small>Floor ' + (run.floor + 1) + (run.day ? ' · daily' : '') + '</small></button>' : ''}<button class="k ${going ? '' : 'on'}" data-a="daily">TODAY'S DESCENT<small>Same run for everyone · try as often as you like</small></button><button class="k" data-a="free">NEW RUN<small>${best.free ? 'Best ' + best.free : 'Different every time'}</small></button></div>`);
+  $.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { p = b.dataset.p; lobby(); }); $.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { style = +b.dataset.s; lobby(); });
+  const step = d => { p = NAMES[(NAMES.indexOf(p) + d + NAMES.length) % NAMES.length]; lobby(); }, main = () => going ? resume() : start(true);
+  $.querySelector('[data-a=daily]').onclick = () => start(true); $.querySelector('[data-a=free]').onclick = () => start(false); const c = $.querySelector('[data-a=go]'); if (c) c.onclick = resume;
+  keys = { ArrowLeft: () => step(-1), ArrowRight: () => step(1), Enter: main, Escape: () => go('Mode_Select.html') }; board();
+}
+const resume = () => run.state === 'choose' ? pick() : fight();
+
+function pick() {
+  const o = offers(run), next = foes(run.seed)[run.floor]; let on = 0;
+  paint(`<h1>TAKE A POWER</h1>${earned || ''}${map(run)}${hp(run)}
+  <div class="row">${o.map((k, i) => `<button class="card" data-k="${k}"><span class="n">${i + 1}</span><span class="g">${BOONS[k].glyph}</span><b>${BOONS[k].name}</b>${BOONS[k].text}${BOONS[k].only ? `<div class="o">ONLY ${run.p}</div>` : ''}</button>`).join('')}</div>${owned(run)}`);
+  const C = [...$.querySelectorAll('.card')], show = i => { on = (i + 3) % 3; C.forEach((c, j) => c.classList.toggle('on', j === on)); }, take = i => { C.forEach(c => { c.disabled = true; }); window.VDAudio && VDAudio.play('ui_lockin'); save(choose(run, o[i])); fight(); };
+  C.forEach((c, i) => { c.onclick = () => take(i); c.onmouseenter = () => show(i); }); show(0);
+  keys = { ArrowLeft: () => show(on - 1), ArrowRight: () => show(on + 1), Enter: () => take(on), 1: () => take(0), 2: () => take(1), 3: () => take(2), Escape: () => lobby() };
+}
+
+function over() {
+  const won = run.state === 'cleared', l = run.last, again = () => start(!!run.day && run.day === today()), pt = Object.entries(l.pts).filter(e => e[1]).map(([k, v]) => ({ win: 'floor', health: 'health left', speed: 'speed', clear: 'vault cleared', fought: 'damage dealt' })[k] + ' +' + v).join(' · ');
+  p = run.p; style = run.style;
+  paint(`<h1>${won ? 'THE LEDGER IS CLOSED' : 'THE LEDGER KEEPS YOU'}</h1><div class="sub">${won ? 'All five floors. Nobody left to pay.' : `${l.foe} stopped you on floor ${run.floor + 1} of ${FLOORS.length}.`}</div>
+  <div class="big">${run.score}</div><div class="pts">LAST FIGHT · ${pt || 'nothing'}</div>${earned || ''}${owned(run)}
+  <div class="row">${run.day ? '<div class="board" id="board"></div>' : ''}</div>
+  <div class="row"><button class="k on" data-a="again">GO AGAIN${run.day ? '<small>Same run, better score</small>' : '<small>A new run</small>'}</button><button class="k" data-a="lobby">CHANGE FIGHTER</button><button class="k" data-a="menu">MENU</button></div>`);
+  $.querySelector('[data-a=again]').onclick = again; $.querySelector('[data-a=lobby]').onclick = lobby; $.querySelector('[data-a=menu]').onclick = () => go('Mode_Select.html');
+  keys = { Enter: again, Escape: () => lobby() }; if (run.day) submit();
+}
+/** Send a finished daily once: the keys pressed, for the server to replay. */
+async function submit() {
+  board(); if (run.sent || run.day !== today()) return;
+  try {
+    const r = await fetch('/api/daily', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ day: run.day, id: me.id, name: me.name, p: run.p, style: run.style, picks: run.picks, logs: run.logs }) });
+    const b = r.ok ? await r.json() : null; if (b && !b.off) { save({ ...run, sent: 1 }); board(b); }
+  } catch (e) { /* offline: the score still counts here */ }
+}
+
+/** A fight just ended: count it towards rank and goals once, and keep the best scores. */
+function settle() {
+  let last = null; try { last = JSON.parse(sessionStorage.getItem('vd.last')); sessionStorage.removeItem('vd.last'); } catch (e) { /* none */ }
+  if (!last || !run || !run.last || run.state === 'fight') return;
+  if (window.VDProfile) {
+    const out = VDProfile.record({ ...last, clear: run.state === 'cleared', me: run.p, human: false }); let xp = out.lines.reduce((a, l) => a + l[1], 0), extra = '';
+    if (run.state === 'cleared') { const n = run.day ? 250 : 150, once = run.day ? VDProfile.flag('daily:' + run.day, n) : (VDProfile.bonus(n), true); if (once) { xp += n; extra = ' · VAULT CLEARED'; } }
+    earned = `<div class="xp">+${xp} XP · ${out.lines.map(l => l[0]).join(' · ')}${extra}${run.last.won && run.state === 'choose' ? ` · RESTED +${run.last.rest} HEALTH` : ''}${out.unlocked.map(u => ` · <b>UNLOCKED: ${u}</b>`).join('')}${out.up ? ` · <b>RANK UP: ${out.up.name}</b>` : ''}</div>`;
+  }
+  if (run.state === 'choose') return;
+  const b = get('vd.best', {}); if (run.day) { if (b.day !== run.day) { b.day = run.day; b.daily = 0; } b.daily = Math.max(b.daily, run.score); } else b.free = Math.max(b.free || 0, run.score); put('vd.best', b);
+  if (run.state === 'cleared') pulse('descent_clear'); if (run.day) pulse('daily_end');
+}
+
+document.getElementById('back').onclick = () => (keys.Escape || (() => go('Mode_Select.html')))();
+addEventListener('keydown', e => { const f = keys[e.key]; if (f) { e.preventDefault(); f(); } });
+const fresh = run && run.last && sessionStorage.getItem('vd.last'); settle();
+if (run && run.state === 'choose') pick(); else if (fresh && run) over(); else lobby();
+if (window.VDAudio) VDAudio.music('main_theme');
+</script><script src="js/pcgate.js"></script><script src="js/audio.js"></script><script src="js/fullscreen.js"></script><script src="js/gamepad.js"></script></body></html>

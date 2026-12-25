@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="en"><head><style>html{background:#050404}</style><meta charset="utf-8"><title>VENDETTA — The Storyline</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+video{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#hint{position:fixed;left:50%;top:calc(4vh + 14px);transform:translateX(-50%);z-index:6;font:700 14px Rajdhani,sans-serif;letter-spacing:.3em;color:#f3e9dc;text-shadow:0 2px 10px #000;pointer-events:none;opacity:0;transition:opacity .8s}
+#hint.on{opacity:.85}
+#skip{position:fixed;top:calc(4vh + 14px);right:3vw;z-index:6;font:700 14px Rajdhani,sans-serif;letter-spacing:.25em;color:#f3e9dc;background:#0d0a08b0;border:1.5px solid #a8743a66;padding:7px 16px;cursor:pointer;opacity:.8;transition:.2s}
+#skip:hover{opacity:1;border-color:#ff8a2a;color:#ff8a2a}
+#go{position:fixed;inset:0;z-index:7;display:none;align-items:center;justify-content:center;background:#050404;font:700 18px Rajdhani,sans-serif;letter-spacing:.3em;color:#f3e9dc;cursor:pointer;border:0}
+#go.on{display:flex}
+</style></head><body>
+<video id="v" playsinline preload="auto" src="video/storyline_intro.mp4"></video>
+<div id="hint">PRESS ESC TO SKIP</div>
+<button id="skip">SKIP · ESC</button>
+<button id="go">CLICK TO BEGIN</button>
+<script>
+// The storyline plays once, on a player's first visit. Finishing or skipping it marks it seen.
+const P = new URLSearchParams(location.search);
+const next = P.get('next') || 'Title_Screen_3D.html';
+const v = document.getElementById('v');
+let left = false;
+function leave() {
+  if (left) return; left = true;
+  try { localStorage.setItem('vd.introSeen', '1'); } catch (e) {}
+  v.pause();
+  document.body.style.transition = 'opacity .6s'; document.body.style.opacity = 0;
+  setTimeout(() => { location.href = next; }, 600);
+}
+document.getElementById('skip').onclick = leave;
+document.getElementById('go').onclick = () => { document.getElementById('go').classList.remove('on'); v.play(); };
+addEventListener('keydown', e => { if (e.key === 'Escape') leave(); });
+v.addEventListener('ended', leave);
+v.addEventListener('error', leave);
+// first 6 seconds: the skip hint
+setTimeout(() => document.getElementById('hint').classList.add('on'), 300);
+setTimeout(() => document.getElementById('hint').classList.remove('on'), 6300);
+// autoplay with sound can be blocked: fall back to a click-to-begin screen
+v.play().catch(() => document.getElementById('go').classList.add('on'));
+</script><script src="js/fullscreen.js"></script></body></html>
