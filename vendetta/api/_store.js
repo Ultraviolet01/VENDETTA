@@ -3,7 +3,7 @@
 const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL, token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
 export const on = () => !!(url && token);
 // The database may be shared with other projects: every key gets this prefix here, so nothing of theirs is ever touched.
-const PRE = 'vendetta:', KEY1 = ['EXPIRE', 'HSET', 'HMGET', 'HGETALL', 'HINCRBY', 'ZADD', 'ZRANGE', 'ZCARD', 'ZREVRANK', 'ZSCORE'];
+const PRE = 'vendetta:', KEY1 = ['EXPIRE', 'GET', 'SET', 'INCR', 'HSET', 'HMGET', 'HGETALL', 'HINCRBY', 'ZADD', 'ZRANGE', 'ZCARD', 'ZREVRANK', 'ZSCORE'];
 export function own([c, ...a]) {
   if (!KEY1.includes(c)) throw new Error('command not allowed: ' + c);
   return [c, PRE + a[0], ...a.slice(1)];
