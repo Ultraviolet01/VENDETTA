@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="en"><head><style>html{background:#0b0908}</style><meta charset="utf-8"><title>VENDETTA · Numbers</title><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>:root{--v:#3a87d9;--p:#d9731c;--card:#14110f;--line:#ffffff1a;--dim:#b9ada0;color-scheme:dark}*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#0b0908;color:#f3e9dc;font:500 17px/1.4 Rajdhani,system-ui,sans-serif}main{max-width:1060px;margin:0 auto;padding:28px 18px 60px}
+header{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;margin-bottom:20px}h1{margin:0;font:900 28px Cinzel,serif;letter-spacing:.08em;color:#f5c84b}h2{margin:0 0 12px;font-size:19px;font-weight:700}
+button,input[type=password]{font:700 16px Rajdhani,sans-serif;color:#f3e9dc;background:#0b0908;border:1.5px solid #a8743a;padding:9px 16px}button{cursor:pointer}button:hover,button:focus-visible,button[aria-pressed=true]{border-color:#ff8a2a;color:#ff8a2a;outline:0}
+.card{background:var(--card);border:1px solid var(--line);padding:18px 20px;margin-bottom:16px}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:16px}.tiles .card{margin:0}.tiles b{display:block;font-size:42px;line-height:1.1;font-weight:700}.dim{color:var(--dim);font-size:15px}
+.top{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:12px}.top h2{margin:0}.key{display:flex;gap:16px;margin-left:auto}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}
+#plot{position:relative;height:230px;display:flex;align-items:flex-end;padding:0 0 24px 34px}.g{position:absolute;left:34px;right:0;border-top:1px solid var(--line)}.g span{position:absolute;right:100%;top:-11px;padding-right:8px;font-size:14px;color:var(--dim)}
+.d{flex:1;height:100%;display:flex;gap:2px;align-items:flex-end;justify-content:center;position:relative;outline:0;z-index:1}.d:hover,.d:focus-visible{background:#ffffff0d}.d i{flex:1;max-width:20px;border-radius:4px 4px 0 0}.d span{position:absolute;top:100%;margin-top:3px;font-size:14px;color:var(--dim);white-space:nowrap}
+#tip{position:fixed;z-index:5;pointer-events:none;background:#241c16;border:1px solid #a8743a;padding:8px 12px;font-size:15px;white-space:pre}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:7px 12px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}th{color:var(--dim);font-weight:600}th:first-child,td:first-child{text-align:left}
+form{max-width:440px;margin:12vh auto;text-align:center}form input{width:100%;margin:12px 0;font-size:20px}label.no{display:flex;gap:10px;align-items:center;cursor:pointer}#say{color:#ffb27a;min-height:24px}</style></head><body>
+<main><form id="in" class="card"><h1>VENDETTA</h1><p>Private numbers page. Enter your password.</p><input id="pw" type="password" autocomplete="current-password" aria-label="Password"><button>OPEN</button><p id="say" role="status"></p></form>
+<div id="out" hidden><header><h1>VENDETTA NUMBERS</h1><div><button id="re">REFRESH</button> <button id="bye">LOG OUT</button></div></header>
+<div class="tiles" id="tiles"></div>
+<section class="card"><div class="top"><h2>Visitors and players each day</h2><div><button data-n="14" aria-pressed="true">14 days</button> <button data-n="30" aria-pressed="false">30 days</button></div><div class="key"><span><i style="background:var(--v)"></i>Visitors</span><span><i style="background:var(--p)"></i>Players</span></div></div><div id="plot"></div></section>
+<section class="card"><h2>What they play</h2><div class="scroll"><table id="modes"></table></div></section>
+<section class="card"><h2>Day by day</h2><div class="scroll"><table id="days"></table></div></section>
+<section class="card"><label class="no"><input type="checkbox" id="no">Do not count this browser (your own visits and tests)</label><p class="dim">One browser counts as one person, so someone who uses two browsers counts twice. Browsers that ask not to be tracked are not counted. Days run on UTC time. Fights and players in all modes are counted from 26 December 2026.</p></section></div></main>
+<div id="tip" hidden></div>
+<script>(() => {
+const $ = i => document.getElementById(i), KEY = 'vd.stats', f = n => n.toLocaleString('en'), el = (t, x) => { const e = document.createElement(t); if (x !== undefined) e.textContent = x; return e; };
+let rows = [], span = 14;
+const MODES = [['play_ai', 'Fight the AI'], ['play_first', 'First fight (new players)'], ['play_story', 'Story Mode'], ['play_descent', 'The Descent'], ['play_practice', 'Practice'], ['play_friend', 'Duel with a friend'], ['play_online', 'Find a Match']];
+const vis = r => (r.new || 0) + (r.back || 0), fights = r => MODES.reduce((a, m) => a + (m[0] === 'play_practice' ? 0 : r[m[0]] || 0), 0), sum = (a, g) => a.reduce((s, r) => s + (typeof g === 'string' ? r[g] || 0 : g(r)), 0);
+const nice = d => new Date(d + 'T00:00Z').toLocaleDateString('en', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const table = (id, head, body) => { const t = $(id), h = el('tr'); head.forEach(x => h.append(el('th', x))); t.replaceChildren(h, ...body.map(b => { const r = el('tr'); b.forEach(x => r.append(el('td', typeof x === 'number' ? f(x) : x))); return r; })); };
+function plot() {
+  const list = Array.from({ length: span }, (_, i) => rows[i] || { day: new Date(Date.parse(rows[0].day) - i * 864e5).toISOString().slice(0, 10), none: 1 }).reverse(), top = Math.max(4, ...list.map(r => Math.max(vis(r), r.player || 0)));
+  const p = 10 ** Math.floor(Math.log10(top / 4)), step = Math.max(1, [1, 2, 2.5, 5, 10].map(k => k * p).find(k => k * 4 >= top)), s = Math.ceil(step), max = s * 4, H = 206, box = $('plot'); box.replaceChildren();
+  for (let i = 0; i <= 4; i++) { const g = el('div'); g.className = 'g'; g.style.bottom = 24 + H * i / 4 * .95 + 'px'; g.append(el('span', f(s * i))); box.append(g); }
+  list.forEach((r, i) => { const d = el('div'); d.className = 'd'; d.tabIndex = 0; const text = r.none ? nice(r.day) + '\nNot counted yet' : `${nice(r.day)}\nVisitors  ${f(vis(r))}\nPlayers  ${f(r.player || 0)}\nFights  ${f(fights(r))}`; d.setAttribute('aria-label', text.replace(/\n/g, ', '));
+    [[vis(r), '--v'], [r.player || 0, '--p']].forEach(([n, c]) => { const b = el('i'); b.style.cssText = `height:${n / max * 95}%;background:var(${c})`; d.append(b); });
+    if ((span - 1 - i) % (span > 14 ? 5 : innerWidth < 700 ? 4 : 2) === 0) d.append(el('span', nice(r.day)));
+    const on = () => { const t = $('tip'), q = d.getBoundingClientRect(); t.textContent = text; t.hidden = false; t.style.left = Math.max(6, Math.min(innerWidth - t.offsetWidth - 6, q.left + q.width / 2 - t.offsetWidth / 2)) + 'px'; t.style.top = Math.max(6, q.top - t.offsetHeight - 4) + 'px'; }, no = () => { $('tip').hidden = true; };
+    d.onmouseenter = d.onfocus = on; d.onmouseleave = d.onblur = no; box.append(d); });
+}
+function draw() {
+  const t = rows[0], week = rows.slice(0, 7);
+  $('tiles').replaceChildren(...[['Visitors today', vis(t), `${f(t.new || 0)} new, ${f(t.back || 0)} came back`], ['Players today', t.player || 0, `${f(fights(t))} fights started`], ['Visitors so far', sum(rows, 'new'), 'Different browsers, since 25 December'], ['Players so far', sum(rows, 'player1'), 'Different browsers that started a fight']].map(([n, v, x]) => { const c = el('div'), s = el('div', x); c.className = 'card'; s.className = 'dim'; c.append(el('div', n), el('b', f(v)), s); return c; }));
+  plot();
+  table('modes', ['Mode', 'Today', 'Last 7 days', 'All time'], [...MODES.map(([k, n]) => [n, t[k] || 0, sum(week, k), sum(rows, k)]), ['Fights finished', t.finished || 0, sum(week, 'finished'), sum(rows, 'finished')]]);
+  table('days', ['Day', 'Visitors', 'New', 'Came back', 'On phones', 'Players', 'Fights'], rows.slice(0, 60).map(r => [nice(r.day), vis(r), r.new || 0, r.back || 0, r.phone || 0, r.player || 0, fights(r)]));
+  $('in').hidden = true; $('out').hidden = false;
+}
+async function load(pw) {
+  let r, j; try { r = await fetch('/api/pulse', { headers: { 'x-stats-key': encodeURIComponent(pw) } }); j = await r.json(); } catch (e) { $('say').textContent = 'No connection. Try again.'; return; }
+  if (r.ok && Array.isArray(j)) { rows = j; localStorage.setItem(KEY, pw); $('say').textContent = ''; draw(); return; }
+  if (r.status === 403) localStorage.removeItem(KEY);
+  $('out').hidden = true; $('in').hidden = false; $('say').textContent = j.off ? 'The database is not connected.' : j.setup ? 'No password has been set up yet (PULSE_KEY in Vercel).' : r.status === 429 ? 'Too many wrong tries. Wait ten minutes.' : r.status === 403 ? 'Wrong password.' : 'The numbers did not load. Try again.';
+}
+$('in').onsubmit = e => { e.preventDefault(); if ($('pw').value) load($('pw').value); };
+$('re').onclick = () => load(localStorage.getItem(KEY)); $('bye').onclick = () => { localStorage.removeItem(KEY); location.reload(); };
+document.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { span = +b.dataset.n; document.querySelectorAll('[data-n]').forEach(x => x.setAttribute('aria-pressed', x === b)); plot(); });
+$('no').checked = localStorage.getItem('vd.nocount') === '1'; $('no').onchange = e => e.target.checked ? localStorage.setItem('vd.nocount', '1') : localStorage.removeItem('vd.nocount');
+const old = localStorage.getItem(KEY); if (old) load(old);
+})();</script></body></html>

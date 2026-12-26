@@ -170,13 +170,15 @@ const match = game.match = new Match(game);
 // The round starts once the simulation exists (in a duel: once both players are in).
 let gate = null, gateGo, gateFail;
 if (!free) gate = new Promise((r, j) => { gateGo = r; gateFail = j; });
+const played = () => { if (window.VDPulse && !P.get('demo')) VDPulse.play(!free ? (mode === 'online' ? 'online' : 'friend') : drill ? 'practice' : first ? 'first' : run ? 'descent' : P.get('story') ? 'story' : 'ai', guest); };
 game.onReady = () => {
+  if (!gate) played();
   if (drill) { import('./practice.js').then(m => { game.drill = m.practice(game); game.makeSim(crypto.getRandomValues(new Uint8Array(32))); game.started = true; HUD.timer('∞'); }); return; }
   if (first && window.VDPulse) VDPulse.send('first_start');
   if (first) import('./first.js').then(m => { game.coach = m.coach(game); });
   if (!gate) { game.makeSim(crypto.getRandomValues(new Uint8Array(32))); game.started = true; return; }
   VD.toast('WAITING FOR YOUR OPPONENT', 'Connecting straight to their browser…', 'info', 5000);
-  gate.then(() => { game.started = true; }, e => VD.toast('FIGHT NOT STARTED', (e && e.message) || 'Your opponent could not be reached.', 'err', 10000));
+  gate.then(() => { game.started = true; played(); }, e => VD.toast('FIGHT NOT STARTED', (e && e.message) || 'Your opponent could not be reached.', 'err', 10000));
 };
 
 // The deciding KO plays in slow motion with the camera pushed in. Only the picture slows: the simulation
@@ -337,6 +339,7 @@ if (!free) (async () => {
 
 /** Leave for Victory / Defeat with the match result (from P1's point of view). */
 game.leave = async (r) => {
+  if (window.VDPulse && !guest && !P.get('demo')) VDPulse.send('finished');
   const story = +(P.get('story') || 0);   // Vendetta Trail: win -> next scene, lose -> retry scene
   if (story) {
     if (window.VDProfile) VDProfile.story({ me: ids[0], opp: ids[1], win: r.p1Won, draw: !!r.draw, level: diff, perfect: r.p1Won && r.perfect, seal: r.p1Won && !!r.sealed, lb: r.p1Won && !!fighters[0].lbUsed, hits: r.stats.hits, combo: r.stats.bestCombo, ...tally });
