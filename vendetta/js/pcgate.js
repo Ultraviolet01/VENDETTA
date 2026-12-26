@@ -1,6 +1,5 @@
-// Phones and tablets. Every screen is laid out for a computer, so on a touch device the game runs inside
-// play.html, which shows it at computer size, scaled to fit (and asks for the phone to be turned sideways).
-// Every mode works there.
+// Phones and tablets: the game needs a computer, so every screen sends them to play.html, which says so and
+// gives them the link to open on a PC.
 (function () {
   const ua = navigator.userAgent || '', q = new URLSearchParams(location.search);
   const touchOnly = matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;

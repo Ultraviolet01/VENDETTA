@@ -1,34 +1,31 @@
 <!DOCTYPE html>
 <html lang="en"><head><style>html{background:#050404}</style><meta charset="utf-8"><title>VENDETTA</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;height:100%;background:#050404;overflow:hidden}
 iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#050404}
-#turn{position:fixed;inset:0;z-index:2;display:none;flex-direction:column;gap:22px;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%,#3a2416,#0b0908 70%);color:#f3e9dc;font:700 20px Rajdhani,system-ui,sans-serif;letter-spacing:.2em;text-align:center;padding:24px}
-#turn i{width:58px;height:96px;border:4px solid #ff8a2a;border-radius:11px;animation:tn 2.4s infinite}@keyframes tn{0%,30%{transform:none}60%,100%{transform:rotate(90deg)}}
+#pc{position:fixed;inset:0;z-index:2;display:none;flex-direction:column;gap:18px;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%,#3a2416,#0b0908 70%);color:#f3e9dc;font:600 18px/1.45 Rajdhani,system-ui,sans-serif;text-align:center;padding:24px;overflow:auto}
+#pc h1{margin:0;font:900 clamp(38px,11vmin,64px) Cinzel,Georgia,serif;letter-spacing:.06em;color:#f5c84b}#pc h2{margin:0;font-size:22px;letter-spacing:.24em;color:#ff8a2a}#pc p{margin:0;max-width:440px}#pc b{letter-spacing:.04em;color:#fff;border:1.5px dashed #a8743a;padding:10px 16px;user-select:all;word-break:break-all}
+#pc button{font:700 17px Rajdhani,system-ui,sans-serif;letter-spacing:.2em;color:#14110f;background:#ff8a2a;border:0;padding:14px 30px}
 </style></head><body>
 <!-- Game shell: every screen runs inside this frame, so full screen is kept while you move
      between screens (a browser leaves full screen on any normal page change). -->
 <iframe id="g" allow="fullscreen; autoplay; clipboard-write" title="VENDETTA"></iframe>
-<div id="turn"><i></i>TURN YOUR PHONE SIDEWAYS</div>
+<div id="pc"><h1>VENDETTA</h1><h2>PLAY ON A PC</h2><p>This is a keyboard fighting game, so it is not available on phones or tablets. Open this link on your computer:</p><b id="link"></b><button id="copy" type="button">COPY LINK</button></div>
 <script>
 (function () {
   const f = document.getElementById('g'), root = document.documentElement;
+  // Phones and tablets: the game is for a computer, so they are sent there and nothing else loads.
+  const ua = navigator.userAgent || '', touch = /Android|iPhone|iPad|iPod|Mobile|Silk|Kindle/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) || (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches);
+  if (touch) {
+    const link = document.getElementById('link'), copy = document.getElementById('copy'); link.textContent = location.host; document.getElementById('pc').style.display = 'flex';
+    copy.onclick = () => navigator.clipboard.writeText(location.origin + '/').then(() => { copy.textContent = 'COPIED'; }).catch(() => { copy.textContent = 'HOLD THE LINK TO COPY'; });
+    return;
+  }
   // Deep link: play.html?go=Victory_Screen.html?x=1 (same-folder .html pages only)
   const go = new URLSearchParams(location.search).get('go');
   f.src = go && /^[A-Za-z0-9_]+\.html(\?.*)?$/.test(go) ? go : 'Title_Screen_3D.html';
-  // Phones and tablets: show every screen at computer size, scaled to fit, held sideways.
-  const ua = navigator.userAgent || '', touch = /Android|iPhone|iPad|iPod|Mobile|Silk|Kindle/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) || (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches);
-  if (touch) {
-    const fit = () => {
-      const w = innerWidth, h = innerHeight, H = Math.max(620, Math.round(1100 * h / w)), k = h / H;
-      document.getElementById('turn').style.display = h > w ? 'flex' : 'none'; if (h > w) return;
-      f.style.cssText = `inset:auto;left:0;top:0;width:${Math.ceil(w / k)}px;height:${H}px;transform:scale(${k});transform-origin:0 0`;
-    };
-    fit(); addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 250));
-    // the first tap goes full screen and holds it sideways, where the browser allows that
-    f.addEventListener('load', () => { try { f.contentWindow.addEventListener('pointerup', () => { if (!isFs() && root.requestFullscreen) root.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).catch(() => {}); }, { once: true }); } catch (e) {} });
-  }
   f.addEventListener('load', () => { try { f.contentWindow.focus(); } catch (e) {} });
   addEventListener('focus', () => { try { f.contentWindow.focus(); } catch (e) {} });
   const isFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);

@@ -2,7 +2,7 @@
 
 An original 3D fighting game that runs in the browser: four fighters, four arenas, a story, and duels between two people whose browsers connect straight to each other. Free, no account, no install.
 
-**Play:** https://vendetta-game.vercel.app (computer with a keyboard, or a phone held sideways)
+**Play:** https://vendetta-game.vercel.app (on a computer with a keyboard; not available on phones)
 
 ## Modes
 

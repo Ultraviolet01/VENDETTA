@@ -40,7 +40,7 @@ else {
     addEventListener('keydown', keys, true); o.addEventListener('keydown', e => e.stopPropagation());
     const draw = () => {
       const top = [el('h2', has() ? 'YOUR BACKUP CODE' : 'BACK UP YOUR PROGRESS')];
-      if (has()) top.push(el('div', ls.getItem(CODE), 'c'), el('p', 'Write it down. Type it on any phone or PC to get your rank, streak and unlocks back. Keep it to yourself: whoever has it has your progress.'),
+      if (has()) top.push(el('div', ls.getItem(CODE), 'c'), el('p', 'Write it down. Type it on any PC to get your rank, streak and unlocks back. Keep it to yourself: whoever has it has your progress.'),
         button('COPY CODE', async () => { try { await navigator.clipboard.writeText(ls.getItem(CODE)); say.textContent = 'Copied.'; } catch (e) { say.textContent = 'Select the code above and copy it.'; } }, 'm'));
       else top.push(el('p', 'Your progress lives in this browser. Clear it or change device and it is gone. Get a code, and a copy is kept online for you. No account needed.'),
         button('GET MY CODE', async () => { say.textContent = 'Saving…'; const code = newCode(); await ask({ code, data: mine() }); ls.setItem(CODE, code); label(); say.textContent = ''; draw(); b.querySelector('button').focus(); }, 'm'));
