@@ -25,7 +25,7 @@ body{margin:0;height:100vh;overflow:hidden;background:#050404;color:var(--text);
 <div class="ui">
 <div class="logo"><div class="mark">VENDETTA</div><div class="tag">BLOOD &amp; STAKES</div><div class="sub">EVERY DEBT IS SETTLED IN THE ARENA</div></div>
 <div class="menu"><div class="note" id="note">Four fighters. One arena. Free to play.</div>
-<button class="btn play on" id="play">PLAY</button><div class="press">PRESS ENTER</div><a class="howto" href="Controls.html" style="margin-top:14px;color:#f3e9dc;opacity:.7;letter-spacing:.25em;font-weight:700;font-size:14px;text-decoration:none;border-bottom:1px solid #a8743a">HOW TO PLAY</a></div>
+<button class="btn play on" id="play">PLAY</button><div class="press">PRESS ENTER</div><a class="howto" href="Controls.html" style="margin-top:14px;color:#f3e9dc;opacity:.7;letter-spacing:.25em;font-weight:700;font-size:14px;text-decoration:none;border-bottom:1px solid #a8743a">HOW TO PLAY</a><button class="howto" id="backup" type="button" style="color:#f3e9dc;opacity:.7;letter-spacing:.25em;font:700 14px Rajdhani,sans-serif;background:none;border:0;border-bottom:1px solid #a8743a;cursor:pointer">BACK UP PROGRESS</button></div>
 <div class="foot"><i></i>PLAYS IN YOUR BROWSER · FREE</div></div>
 <div id="desk" style="display:none;position:fixed;inset:0;z-index:99;background:#050404;align-items:center;justify-content:center;text-align:center;font:600 18px Rajdhani;letter-spacing:.1em;padding:30px">BEST PLAYED ON DESKTOP</div>
 <script type="module">
@@ -72,4 +72,4 @@ const clk=new THREE.Clock();let t=0;
  if(Math.random()<.006){const pts=[];let x=.6+Math.random()*2.5,y=5;while(y>0){pts.push(new THREE.Vector3(x,y,-4));x+=(Math.random()-.5)*.6;y-=.4}bolt.geometry.setFromPoints(pts);bolt.material.opacity=1;RIMS[1].intensity=320}
  bolt.material.opacity*=.86;RIMS[1].intensity+=(110-RIMS[1].intensity)*.12;
  comp.render()})();
-</script><script src="js/pulse.js"></script><script src="js/pcgate.js"></script><script src="js/audio.js"></script><script src="js/fullscreen.js"></script><script src="js/gamepad.js"></script></body></html>
+</script><script src="js/profile.js"></script><script type="module" src="js/backup.js"></script><script src="js/pulse.js"></script><script src="js/pcgate.js"></script><script src="js/audio.js"></script><script src="js/fullscreen.js"></script><script src="js/gamepad.js"></script></body></html>

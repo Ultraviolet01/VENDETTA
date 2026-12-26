@@ -1,5 +1,5 @@
 // Backup code: progress lives in this browser, and once the player asks for a code a copy is kept online too
-// (api/backup.js). After each fight and on the menu the copy is brought up to date; if the copy is further on,
+// (api/backup.js). The panel opens from the title page. After each fight and on the menu the copy is brought up to date; if the copy is further on,
 // because they also played elsewhere, the menu takes it. No account, and nobody's name is asked.
 import { KEYS, clean, newCode, show, tidy } from './savefile.js';
 const ls = localStorage, CODE = 'vd.code';
@@ -18,10 +18,11 @@ async function ask(msg) {
 async function sync(menu) { const code = ls.getItem(CODE); if (!tidy(code)) return false; const j = await ask({ code, data: mine() }); if (j.newer && menu) { take(j.data); return true; } return false; }
 
 const btn = document.getElementById('backup');
-if (!btn) addEventListener('load', () => setTimeout(() => sync(false).catch(() => {}), 50));   // a result screen, or The Descent's lobby: once the fight has been counted
+if (/Mode_Select/.test(location.pathname)) sync(true).then(took => { if (took) location.reload(); }).catch(() => {});
+else if (!btn) addEventListener('load', () => setTimeout(() => sync(false).catch(() => {}), 50));   // a result screen, or The Descent's lobby: once the fight has been counted
 else {
-  const has = () => !!tidy(ls.getItem(CODE)), label = () => { btn.textContent = has() ? '✓ BACKED UP' : 'BACK UP PROGRESS'; };
-  label(); sync(true).then(took => { if (took) location.reload(); }).catch(() => {});
+  const has = () => !!tidy(ls.getItem(CODE)), label = () => { btn.textContent = has() ? '✓ BACKUP CODE' : VDProfile.load().xp ? 'BACK UP PROGRESS' : 'HAVE A BACKUP CODE?'; };
+  label(); sync(true).catch(() => {});
   const css = document.createElement('style');
   css.textContent = `#bkp{position:fixed;inset:0;z-index:60;background:#050404d9;display:flex;align-items:center;justify-content:center;font:600 17px Rajdhani,sans-serif;color:#f3e9dc}#bkp .b{width:min(92vw,560px);max-height:92vh;overflow:auto;background:#14110f;border:2px solid #a8743a;padding:28px 32px;text-align:center}
 #bkp h2{margin:0 0 8px;font:900 26px Cinzel,serif;letter-spacing:.1em;color:#f5c84b}#bkp p{margin:8px 0 14px;line-height:1.4;opacity:.88}#bkp .c{font:700 clamp(24px,5vw,36px) Rajdhani,sans-serif;letter-spacing:.12em;color:#fff;background:#0b0908;border:1.5px dashed #a8743a;padding:12px;margin:14px 0;user-select:all}
@@ -30,10 +31,11 @@ else {
   document.head.appendChild(css);
   const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
   const sum = d => { const p = d['vd.profile']; return `${VDProfile.rank(p.xp).name}, ${p.xp} XP, ${p.wins} wins`; };
-  function open() {
+  function open(ev) {
     const o = el('div'), b = el('div', '', 'b'), say = el('p', '', 'say'); o.id = 'bkp'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Backup code'); say.setAttribute('role', 'status');
     const keys = e => { if (e.key === 'Escape') close(); if (e.key === 'Escape' || !o.contains(e.target)) { e.stopImmediatePropagation(); if (e.key !== 'Tab') e.preventDefault(); } };   // the menu listens for these keys too
-    const close = () => { removeEventListener('keydown', keys, true); o.remove(); btn.focus(); }, button = (t, f, c) => { const x = el('button', t, c); x.onclick = async () => { x.disabled = true; try { await f(x); } catch (e) { say.textContent = e.message; } x.disabled = false; }; return x; };
+    // opened with a mouse, the button lets go of the focus: Enter must mean PLAY again
+    const close = () => { removeEventListener('keydown', keys, true); o.remove(); if (!ev.detail) btn.focus(); else btn.blur(); }, button = (t, f, c) => { const x = el('button', t, c); x.onclick = async () => { x.disabled = true; try { await f(x); } catch (e) { say.textContent = e.message; } x.disabled = false; }; return x; };
     o.onclick = e => { if (e.target === o) close(); };
     addEventListener('keydown', keys, true); o.addEventListener('keydown', e => e.stopPropagation());
     const draw = () => {
